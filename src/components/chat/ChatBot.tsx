@@ -13,7 +13,6 @@ import {
 } from "lucide-react";
 
 import { getRomFallbackReply } from "../../utils/romFallbackEngine";
-import { ROM_SYSTEM_PROMPT } from "../../utils/romKnowledge";
 import { parseMarkdownToHtml } from "../../utils/markdownParser";
 import { detectDeviceInfo, getChatSessionId, getClientIpFallback } from "../../utils/deviceDetector";
 import { logChatMessage } from "../../lib/supabase";
@@ -119,40 +118,7 @@ export function ChatBot() {
       console.warn("Serverless API note:", err);
     }
 
-    // 2. Direct client-side Groq call if server didn't run live model
-    const clientGroqKey = process.env.GROQ_API_KEY;
-    if (!replyContent && clientGroqKey) {
-      try {
-        const groqRes = await fetch("https://api.groq.com/openai/v1/chat/completions", {
-          method: "POST",
-          headers: {
-            "Authorization": `Bearer ${clientGroqKey}`,
-            "Content-Type": "application/json"
-          },
-          body: JSON.stringify({
-            model: "groq/compound-mini",
-            messages: [
-              { role: "system", content: ROM_SYSTEM_PROMPT },
-              ...newMessages.map(m => ({
-                role: m.role === "assistant" ? "assistant" : "user",
-                content: m.content
-              }))
-            ],
-            max_tokens: 1024
-          })
-        });
-
-        if (groqRes.ok) {
-          const groqData = await groqRes.json();
-          replyContent = groqData.choices?.[0]?.message?.content || "";
-          providerName = "groq-direct";
-        }
-      } catch (groqErr) {
-        console.warn("Direct Groq invocation error:", groqErr);
-      }
-    }
-
-    // 3. Fallback to smart knowledge engine
+    // 2. Fallback to smart knowledge engine
     if (!replyContent) {
       replyContent = getRomFallbackReply(query);
       providerName = "knowledge-engine";
@@ -163,7 +129,7 @@ export function ChatBot() {
       detectedIp = await getClientIpFallback();
     }
 
-    // 4. Save audit log to Supabase & Local Cache
+    // 3. Save audit log to Supabase & Local Cache
     logChatMessage({
       session_id: sessionId,
       user_id: user?.id || null,

@@ -70,11 +70,7 @@ export default defineConfig(({ mode }) => {
 
   return {
     plugins: [react(), tailwindcss(), chatDevServerPlugin(env)],
-    define: {
-      'process.env.GROQ_API_KEY': JSON.stringify(env.GROQ_API_KEY),
-      'process.env.GEMINI_API_KEY': JSON.stringify(env.GEMINI_API_KEY),
-      'process.env.ANTHROPIC_API_KEY': JSON.stringify(env.ANTHROPIC_API_KEY || env.CLAUDE_API_KEY),
-    },
+    // API keys stay server-side: never `define` them into the client bundle.
     resolve: {
       alias: {
         '@': path.resolve(__dirname, '.'),
