@@ -1,4 +1,5 @@
-import { motion } from "motion/react";
+import { motion, AnimatePresence } from "motion/react";
+import { EASE_OUT, Magnetic, PageHeader, SpotlightCard, StaggerGroup, fadeUp, pageMotionProps } from "../ui/motion";
 import { Mail, MapPin, Globe, Github, Linkedin, Send, CheckCircle2, AlertCircle, Copy, Check } from "lucide-react";
 import { ContactButton } from "../ui/ContactButton";
 import { useRef, useState, FormEvent } from "react";
@@ -72,24 +73,21 @@ export function ConnectSection() {
   return (
     <motion.section 
       key="connect"
-      initial={{ opacity: 0, x: 20 }}
-      animate={{ opacity: 1, x: 0 }}
-      exit={{ opacity: 0, x: -20 }}
+      {...pageMotionProps}
       className="w-full max-w-4xl mx-auto py-8"
     >
-      <div className="text-center mb-16">
-        <h2 className="text-4xl md:text-5xl font-bold mb-6 tracking-tight text-zinc-900 dark:text-white font-mono">
-          Let&apos;s connect.
-        </h2>
-        <p className="text-zinc-600 dark:text-zinc-300 text-base md:text-lg max-w-2xl mx-auto leading-relaxed">
-          Whether you&apos;d like to talk tech, exchange ideas, explore opportunities, or just say hello — my inbox is always open. Drop a message below or reach out directly.
-        </p>
+      <div className="mb-16">
+        <PageHeader
+          center
+          title="Let's connect."
+          lede="Whether you'd like to talk tech, exchange ideas, explore opportunities, or just say hello — my inbox is always open. Drop a message below or reach out directly."
+        />
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-10 items-start">
+      <StaggerGroup each={0.12} delay={0.3} className="grid grid-cols-1 lg:grid-cols-2 gap-10 items-start">
         {/* Left Side: Contact Info */}
-        <div className="space-y-6">
-          <div className="bg-white dark:bg-[#121826] p-8 rounded-3xl border border-zinc-200/80 dark:border-zinc-800 shadow-xs space-y-6">
+        <motion.div variants={fadeUp} className="space-y-6">
+          <SpotlightCard lift={false} variants={fadeUp} className="bg-white dark:bg-[#121826] p-8 rounded-3xl border border-zinc-200/80 dark:border-zinc-800 shadow-xs space-y-6">
             <h3 className="text-xl font-bold flex items-center gap-2 text-zinc-900 dark:text-white font-mono">
               <Globe className="w-5 h-5 text-zinc-800 dark:text-zinc-200" />
               Contact Information
@@ -118,7 +116,18 @@ export function ConnectSection() {
                   className="p-2 rounded-lg bg-white dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 hover:bg-zinc-100 dark:hover:bg-zinc-700 text-zinc-600 dark:text-zinc-300 hover:text-zinc-900 dark:hover:text-white transition-all text-xs cursor-pointer"
                   title="Copy email address"
                 >
-                  {copied ? <Check size={16} className="text-emerald-600 dark:text-emerald-400" /> : <Copy size={16} />}
+                  <AnimatePresence mode="wait" initial={false}>
+                    <motion.span
+                      key={copied ? "check" : "copy"}
+                      initial={{ scale: 0.4, opacity: 0, rotate: -30 }}
+                      animate={{ scale: 1, opacity: 1, rotate: 0 }}
+                      exit={{ scale: 0.4, opacity: 0, rotate: 30 }}
+                      transition={{ duration: 0.18 }}
+                      className="inline-flex"
+                    >
+                      {copied ? <Check size={16} className="text-emerald-600 dark:text-emerald-400" /> : <Copy size={16} />}
+                    </motion.span>
+                  </AnimatePresence>
                 </button>
               </div>
 
@@ -134,31 +143,44 @@ export function ConnectSection() {
             </div>
 
             <div className="pt-6 border-t border-zinc-100 dark:border-zinc-800 flex flex-wrap gap-3">
-              <ContactButton icon={<Linkedin size={18} />} label="LinkedIn" href="https://www.linkedin.com/in/ronmarquez/" />
-              <ContactButton icon={<Github size={18} />} label="GitHub" href="https://github.com/rnmrqz-pmc" />
+              <Magnetic><ContactButton icon={<Linkedin size={18} />} label="LinkedIn" href="https://www.linkedin.com/in/ronmarquez/" /></Magnetic>
+              <Magnetic><ContactButton icon={<Github size={18} />} label="GitHub" href="https://github.com/rnmrqz-pmc" /></Magnetic>
             </div>
-          </div>
-        </div>
+          </SpotlightCard>
+        </motion.div>
 
         {/* Right Side: Contact Form */}
-        <div className="bg-white dark:bg-[#121826] p-8 rounded-3xl border border-zinc-200/80 dark:border-zinc-800 shadow-xs">
+        <SpotlightCard lift={false} variants={fadeUp} className="bg-white dark:bg-[#121826] p-8 rounded-3xl border border-zinc-200/80 dark:border-zinc-800 shadow-xs">
           <h3 className="text-xl font-bold mb-6 flex items-center gap-2 text-zinc-900 dark:text-white font-mono">
             <Send className="w-5 h-5 text-zinc-800 dark:text-zinc-200" />
             Send a Message
           </h3>
 
+          <AnimatePresence mode="wait">
           {status === "success" && (
-            <div className="mb-6 p-4 rounded-2xl bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-200 dark:border-emerald-800 text-emerald-800 dark:text-emerald-200 text-sm flex items-start gap-3">
+            <motion.div
+              key="success"
+              initial={{ opacity: 0, y: -10, scale: 0.97 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              exit={{ opacity: 0, y: -10, scale: 0.97 }}
+              transition={{ duration: 0.35, ease: EASE_OUT }}
+              className="mb-6 p-4 rounded-2xl bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-200 dark:border-emerald-800 text-emerald-800 dark:text-emerald-200 text-sm flex items-start gap-3">
               <CheckCircle2 size={20} className="shrink-0 mt-0.5 text-emerald-600 dark:text-emerald-400" />
               <div>
                 <div className="font-bold">Message sent successfully!</div>
                 <div className="text-xs text-emerald-700 dark:text-emerald-300 mt-1">Thank you for reaching out. I will get back to you as soon as possible.</div>
               </div>
-            </div>
+            </motion.div>
           )}
 
           {status === "error" && (
-            <div className="mb-6 p-4 rounded-2xl bg-amber-50 dark:bg-amber-950/50 border border-amber-200 dark:border-amber-800 text-amber-900 dark:text-amber-200 text-sm space-y-3">
+            <motion.div
+              key="error"
+              initial={{ opacity: 0, y: -10, scale: 0.97 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              exit={{ opacity: 0, y: -10, scale: 0.97 }}
+              transition={{ duration: 0.35, ease: EASE_OUT }}
+              className="mb-6 p-4 rounded-2xl bg-amber-50 dark:bg-amber-950/50 border border-amber-200 dark:border-amber-800 text-amber-900 dark:text-amber-200 text-sm space-y-3">
               <div className="flex items-start gap-3">
                 <AlertCircle size={20} className="shrink-0 mt-0.5 text-amber-600 dark:text-amber-400" />
                 <div>
@@ -173,8 +195,9 @@ export function ConnectSection() {
               >
                 <Mail size={14} /> Open in Email App (Gmail / Outlook) ↗
               </button>
-            </div>
+            </motion.div>
           )}
+          </AnimatePresence>
 
           <form ref={form} onSubmit={sendEmail} className="space-y-5">
             <div className="space-y-2">
@@ -218,7 +241,7 @@ export function ConnectSection() {
             <button 
               type="submit" 
               disabled={isSending}
-              className="w-full py-4 rounded-xl text-xs font-mono font-bold tracking-widest uppercase transition-all duration-300 disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2 bg-zinc-900 dark:bg-white text-white dark:text-zinc-900 hover:bg-black dark:hover:bg-zinc-100 shadow-md cursor-pointer"
+              className="group/send w-full py-4 rounded-xl text-xs font-mono font-bold tracking-widest uppercase transition-all duration-300 disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2 bg-zinc-900 dark:bg-white text-white dark:text-zinc-900 hover:bg-black dark:hover:bg-zinc-100 shadow-md hover:shadow-lg hover:-translate-y-0.5 cursor-pointer"
             >
               {isSending ? (
                 <>
@@ -227,14 +250,14 @@ export function ConnectSection() {
                 </>
               ) : (
                 <>
-                  <Send size={14} />
+                  <Send size={14} className="transition-transform duration-300 group-hover/send:translate-x-1 group-hover/send:-translate-y-1 group-hover/send:rotate-12" />
                   <span>Send Message ↗</span>
                 </>
               )}
             </button>
           </form>
-        </div>
-      </div>
+        </SpotlightCard>
+      </StaggerGroup>
     </motion.section>
   );
 }

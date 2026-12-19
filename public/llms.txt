@@ -26,6 +26,7 @@
 - **WMedLaw Web Platform**: Official website and client intake portal for a Texas-based law firm.
 - **Nexus-IMS**: Enterprise Inventory Management System with multi-warehouse tracking and gatekeeper approval workflows.
 - **SWFS**: HRIS and payroll solution with BIR tax, alphalist, and last pay computation.
+- **Kinsena**: Philippine payroll and timekeeping SaaS with biometric DTR, semi-monthly payroll, 13th month, last pay, and BIR/SSS/PhilHealth/Pag-IBIG reports (https://kinsena-ph.com).
 - **SPOTT**: Mobile Daily Time Record (DTR) and attendance tracking application built with Ionic, Vue, and REST APIs.
 
 ## Side & IoT Projects

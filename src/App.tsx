@@ -1,4 +1,4 @@
-import { motion, AnimatePresence } from "motion/react";
+import { motion, AnimatePresence, MotionConfig, useScroll, useSpring } from "motion/react";
 import { 
   Terminal, 
   Cpu, 
@@ -48,6 +48,7 @@ import { AuditSection } from "./components/admin/AuditSection";
 import { BlogPost } from "./lib/supabase";
 
 import { preloadAssets } from "./utils/preload";
+import { EASE_OUT, snappy } from "./components/ui/motion";
 
 const KNOWN_TABS = ["overview", "experience", "projects", "blog", "stack", /* "services", */ "connect", "audit"];
 
@@ -86,6 +87,36 @@ function LocalTimeDisplay() {
     <div className="text-zinc-700 dark:text-zinc-300 text-[11px] font-mono truncate font-medium">
       {time.toLocaleTimeString()} PHT
     </div>
+  );
+}
+
+function ScrollProgress() {
+  const { scrollYProgress } = useScroll();
+  const scaleX = useSpring(scrollYProgress, { stiffness: 140, damping: 28, restDelta: 0.001 });
+  return (
+    <motion.div
+      aria-hidden
+      style={{ scaleX }}
+      className="fixed top-0 left-0 right-0 h-[2px] origin-left bg-gradient-to-r from-blue-500 via-sky-400 to-blue-600 z-[60] pointer-events-none"
+    />
+  );
+}
+
+/** Sun/moon glyph that spins between states. */
+function ThemeGlyph({ theme, size = 13 }: { theme: "light" | "dark"; size?: number }) {
+  return (
+    <AnimatePresence mode="wait" initial={false}>
+      <motion.span
+        key={theme}
+        initial={{ rotate: -90, scale: 0.4, opacity: 0 }}
+        animate={{ rotate: 0, scale: 1, opacity: 1 }}
+        exit={{ rotate: 90, scale: 0.4, opacity: 0 }}
+        transition={{ duration: 0.25, ease: EASE_OUT }}
+        className="inline-flex"
+      >
+        {theme === "light" ? <Sun size={size} className="text-amber-500" /> : <Moon size={size} className="text-blue-400" />}
+      </motion.span>
+    </AnimatePresence>
   );
 }
 
@@ -131,6 +162,10 @@ function PortfolioApp() {
     return () => window.removeEventListener("popstate", handlePopState);
   }, []);
 
+  useEffect(() => {
+    window.scrollTo({ top: 0, behavior: "instant" as ScrollBehavior });
+  }, [activeTab]);
+
   const handleNavigateTab = (tabId: string) => {
     setActiveTab(tabId);
     setBlogSlug(null);
@@ -169,15 +204,31 @@ function PortfolioApp() {
   ];
 
   return (
-    <div className="min-h-screen bg-[#f5f7ff] dark:bg-[#090d16] grid-pattern relative overflow-hidden text-zinc-900 dark:text-zinc-100 transition-colors duration-300">
+    <div className="min-h-screen bg-[#f5f7ff] dark:bg-[#090d16] grid-pattern relative overflow-x-clip text-zinc-900 dark:text-zinc-100 transition-colors duration-300">
+      <ScrollProgress />
+
       {/* Background Ambient Glows */}
-      {/* Radial gradients instead of blur filters: blur repaints on scroll and flickers in Chrome */}
-      <div className="absolute top-[-20%] left-[-20%] w-[60%] h-[60%] bg-radial from-blue-500/5 dark:from-blue-600/10 to-transparent to-70% pointer-events-none" />
-      <div className="absolute bottom-[-20%] right-[-20%] w-[60%] h-[60%] bg-radial from-indigo-500/5 dark:from-indigo-600/10 to-transparent to-70% pointer-events-none" />
+      {/* Radial gradients instead of blur filters: blur repaints on scroll and flickers in Chrome.
+          They drift slowly using transform only. */}
+      <div aria-hidden className="fixed inset-0 pointer-events-none overflow-hidden">
+        <div className="absolute top-[-25%] left-[-15%] w-[65%] h-[65%] bg-radial from-blue-500/[0.07] dark:from-blue-600/[0.12] to-transparent to-70% animate-drift-a will-change-transform" />
+        <div className="absolute bottom-[-25%] right-[-15%] w-[65%] h-[65%] bg-radial from-sky-400/[0.06] dark:from-indigo-600/[0.12] to-transparent to-70% animate-drift-b will-change-transform" />
+      </div>
 
       {/* Mobile Top Header */}
-      <header className="w-full md:hidden flex items-center justify-between px-5 py-3.5 border-b border-zinc-200 dark:border-zinc-800 bg-[#f5f7ff]/90 dark:bg-[#090d16]/90 backdrop-blur-xl sticky top-0 z-40">
-        <div className="font-bold text-sm text-zinc-900 dark:text-white font-mono">Ron Marquez</div>
+      <motion.header
+        initial={{ y: -64, opacity: 0 }}
+        animate={{ y: 0, opacity: 1 }}
+        transition={{ duration: 0.5, ease: EASE_OUT }}
+        className="w-full md:hidden flex items-center justify-between px-5 py-3.5 border-b border-zinc-200 dark:border-zinc-800 bg-[#f5f7ff]/90 dark:bg-[#090d16]/90 backdrop-blur-xl sticky top-0 z-40"
+      >
+        <div className="font-semibold text-sm text-zinc-900 dark:text-white tracking-tight flex items-center gap-2">
+          <span className="relative flex w-2 h-2">
+            <span className="absolute inset-0 rounded-full bg-emerald-500 animate-ping opacity-60" />
+            <span className="relative w-2 h-2 rounded-full bg-emerald-500" />
+          </span>
+          Ron Marquez
+        </div>
         
         <div className="flex items-center gap-2">
           {/* Mobile User Profile / Login Button */}
@@ -212,21 +263,24 @@ function PortfolioApp() {
             className="flex items-center gap-1.5 p-2 rounded-xl bg-white dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 text-xs font-mono text-zinc-700 dark:text-zinc-200 shadow-xs cursor-pointer active:scale-95 transition-all"
             aria-label="Toggle theme"
           >
-            {theme === "light" ? (
-              <Sun size={13} className="text-amber-500" />
-            ) : (
-              <Moon size={13} className="text-blue-400" />
-            )}
+            <ThemeGlyph theme={theme} />
           </button>
         </div>
-      </header>
+      </motion.header>
 
       {/* Extended Sidebar */}
-      <aside className="fixed left-0 top-0 h-full w-64 border-r border-zinc-200/80 dark:border-zinc-800/80 bg-white dark:bg-[#0f1422] flex flex-col justify-between p-6 z-50 max-md:hidden overflow-y-auto custom-scrollbar">
+      <motion.aside
+        initial={{ x: -24, opacity: 0 }}
+        animate={{ x: 0, opacity: 1 }}
+        transition={{ duration: 0.6, ease: EASE_OUT }}
+        className="fixed left-0 top-0 h-full w-64 border-r border-zinc-200/80 dark:border-zinc-800/80 bg-white dark:bg-[#0f1422] flex flex-col justify-between p-6 z-50 max-md:hidden overflow-y-auto custom-scrollbar">
         {/* Top Header */}
         <div>
           <div className="mb-6 px-3">
-            <h2 className="font-bold text-base text-zinc-900 dark:text-white tracking-tight">Ron Marquez</h2>
+            <h2 className="font-semibold text-base text-zinc-900 dark:text-white tracking-tight flex items-center gap-2">
+              Ron Marquez
+            </h2>
+            <div className="text-[11px] font-mono text-zinc-500 dark:text-zinc-400 mt-0.5">systems developer</div>
           </div>
 
           {/* Nav Links */}
@@ -234,24 +288,46 @@ function PortfolioApp() {
             <div>
               <div className="text-[10px] font-mono uppercase tracking-widest text-zinc-400 dark:text-zinc-500 px-3 mb-2">Navigation</div>
               <nav className="space-y-1">
-                {navItems.map((item) => {
+                {navItems.map((item, i) => {
                   const isActive = activeTab === item.id;
                   return (
-                    <button
+                    <motion.button
                       key={item.id}
                       onClick={() => handleNavigateTab(item.id)}
-                      className={`w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-xs font-mono transition-all duration-200 cursor-pointer ${
+                      aria-current={isActive ? "page" : undefined}
+                      initial={{ opacity: 0, x: -12 }}
+                      animate={{ opacity: 1, x: 0 }}
+                      transition={{ delay: 0.15 + i * 0.05, duration: 0.45, ease: EASE_OUT }}
+                      className={`group relative w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-xs font-mono transition-colors duration-200 cursor-pointer ${
                         isActive
-                          ? "bg-zinc-100 dark:bg-zinc-800/90 text-zinc-900 dark:text-white border border-zinc-200/80 dark:border-zinc-700 font-bold shadow-xs"
-                          : "text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white hover:bg-zinc-50 dark:hover:bg-zinc-800/50"
+                          ? "text-zinc-900 dark:text-white font-bold"
+                          : "text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white"
                       }`}
                     >
-                      <div className="flex items-center gap-3">
-                        <span className={isActive ? "text-zinc-900 dark:text-blue-400" : "text-zinc-400 dark:text-zinc-500"}>{item.icon}</span>
+                      {isActive && (
+                        <motion.span
+                          layoutId="sidebar-active"
+                          transition={snappy}
+                          className="absolute inset-0 rounded-xl bg-zinc-100 dark:bg-zinc-800/90 border border-zinc-200/80 dark:border-zinc-700 shadow-xs"
+                        />
+                      )}
+                      <span className="relative flex items-center gap-3 transition-transform duration-300 group-hover:translate-x-1">
+                        <span className={isActive ? "text-zinc-900 dark:text-blue-400" : "text-zinc-400 dark:text-zinc-500 group-hover:text-zinc-700 dark:group-hover:text-zinc-300 transition-colors"}>{item.icon}</span>
                         <span>{item.label}</span>
-                      </div>
-                      {isActive && <span className="text-zinc-900 dark:text-white text-xs">→</span>}
-                    </button>
+                      </span>
+                      <AnimatePresence>
+                        {isActive && (
+                          <motion.span
+                            initial={{ opacity: 0, x: -6 }}
+                            animate={{ opacity: 1, x: 0 }}
+                            exit={{ opacity: 0, x: -6 }}
+                            className="relative text-zinc-900 dark:text-white text-xs"
+                          >
+                            →
+                          </motion.span>
+                        )}
+                      </AnimatePresence>
+                    </motion.button>
                   );
                 })}
               </nav>
@@ -323,28 +399,33 @@ function PortfolioApp() {
           <div className="space-y-1.5">
             <div className="text-[10px] font-mono uppercase tracking-widest text-zinc-400 dark:text-zinc-500 px-3">Theme</div>
             <div className="flex items-center p-1 rounded-xl bg-zinc-100/90 dark:bg-zinc-900 border border-zinc-200/80 dark:border-zinc-800">
-              <button
-                onClick={() => setTheme("light")}
-                className={`flex-1 flex items-center justify-center gap-2 py-1.5 rounded-lg text-xs font-mono font-medium transition-all cursor-pointer ${
-                  theme === "light"
-                    ? "bg-white text-zinc-950 shadow-xs font-bold border border-zinc-200/70"
-                    : "text-zinc-500 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-white"
-                }`}
-              >
-                <Sun size={13} className={theme === "light" ? "text-amber-500" : ""} />
-                <span>Light</span>
-              </button>
-              <button
-                onClick={() => setTheme("dark")}
-                className={`flex-1 flex items-center justify-center gap-2 py-1.5 rounded-lg text-xs font-mono font-medium transition-all cursor-pointer ${
-                  theme === "dark"
-                    ? "bg-white dark:bg-zinc-800 text-zinc-950 dark:text-white shadow-xs font-bold border border-zinc-200/80 dark:border-zinc-700"
-                    : "text-zinc-500 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-white"
-                }`}
-              >
-                <Moon size={13} className={theme === "dark" ? "text-blue-400" : ""} />
-                <span>Dark</span>
-              </button>
+              {(["light", "dark"] as const).map((mode) => (
+                <button
+                  key={mode}
+                  onClick={() => setTheme(mode)}
+                  className={`relative flex-1 flex items-center justify-center gap-2 py-1.5 rounded-lg text-xs font-mono font-medium cursor-pointer ${
+                    theme === mode
+                      ? "text-zinc-950 dark:text-white font-bold"
+                      : "text-zinc-500 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-white"
+                  }`}
+                >
+                  {theme === mode && (
+                    <motion.span
+                      layoutId="theme-pill"
+                      transition={snappy}
+                      className="absolute inset-0 rounded-lg bg-white dark:bg-zinc-800 shadow-xs border border-zinc-200/80 dark:border-zinc-700"
+                    />
+                  )}
+                  <span className="relative flex items-center gap-2">
+                    {mode === "light" ? (
+                      <Sun size={13} className={theme === "light" ? "text-amber-500" : ""} />
+                    ) : (
+                      <Moon size={13} className={theme === "dark" ? "text-blue-400" : ""} />
+                    )}
+                    <span className="capitalize">{mode}</span>
+                  </span>
+                </button>
+              ))}
             </div>
           </div>
 
@@ -352,7 +433,10 @@ function PortfolioApp() {
           <div className="p-3 rounded-xl bg-zinc-50 dark:bg-zinc-900 border border-zinc-200/70 dark:border-zinc-800">
             <div className="flex items-center justify-between text-zinc-600 dark:text-zinc-400 text-[10px] font-mono mb-1">
               <span className="flex items-center gap-1.5">
-                <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+                <span className="relative flex w-1.5 h-1.5">
+                  <span className="absolute inset-0 rounded-full bg-emerald-500 animate-ping opacity-70" />
+                  <span className="relative w-1.5 h-1.5 rounded-full bg-emerald-500" />
+                </span>
                 STATUS
               </span>
               <span className="text-emerald-700 dark:text-emerald-400 font-bold text-[10px]">{status.toUpperCase()}</span>
@@ -369,7 +453,7 @@ function PortfolioApp() {
             </div>
           </div>
         </div>
-      </aside>
+      </motion.aside>
 
       {/* Mobile Bottom Navigation Dock */}
       <nav className="fixed bottom-0 left-0 w-full h-16 bg-white/95 dark:bg-[#0f1422]/95 backdrop-blur-xl border-t border-zinc-200 dark:border-zinc-800 flex items-center justify-around z-50 md:hidden px-2">
@@ -391,17 +475,17 @@ function PortfolioApp() {
           {/* Content Sections */}
           <AnimatePresence mode="wait">
             {activeTab === "overview" && (
-              <OverviewSection onNavigate={handleNavigateTab} onSelectItem={setSelectedItem} />
+              <OverviewSection key="overview" onNavigate={handleNavigateTab} onSelectItem={setSelectedItem} />
             )}
-            {activeTab === "experience" && <ExperienceSection />}
-            {activeTab === "projects" && <ProjectsSection onSelectItem={setSelectedItem} />}
+            {activeTab === "experience" && <ExperienceSection key="experience" />}
+            {activeTab === "projects" && <ProjectsSection key="projects" onSelectItem={setSelectedItem} />}
             {activeTab === "blog" && (
-              <BlogSection initialSlug={blogSlug} onPostSelect={handleBlogPostSelect} />
+              <BlogSection key="blog" initialSlug={blogSlug} onPostSelect={handleBlogPostSelect} />
             )}
-            {activeTab === "stack" && <StackSection />}
+            {activeTab === "stack" && <StackSection key="stack" />}
             {/* {activeTab === "services" && <ServicesSection onNavigate={handleNavigateTab} onSelectItem={setSelectedItem} />} */}
-            {activeTab === "connect" && <ConnectSection />}
-            {activeTab === "audit" && <AuditSection />}
+            {activeTab === "connect" && <ConnectSection key="connect" />}
+            {activeTab === "audit" && <AuditSection key="audit" />}
           </AnimatePresence>
         </div>
       </main>
@@ -429,9 +513,11 @@ function PortfolioApp() {
 
 export default function App() {
   return (
-    <AuthProvider>
-      <PortfolioApp />
-    </AuthProvider>
+    <MotionConfig reducedMotion="user">
+      <AuthProvider>
+        <PortfolioApp />
+      </AuthProvider>
+    </MotionConfig>
   );
 }
 

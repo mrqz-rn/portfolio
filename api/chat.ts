@@ -88,6 +88,14 @@ Your primary role is to answer inquiries from prospective clients, recruiters, h
    - Modernized website for the premier national business event series in the Philippines.
    - Tech: Next.js, NoSQL.
 
+13. **Kinsena (Philippine Payroll & Timekeeping SaaS)**:
+   - Ron's own web-based payroll and timekeeping product for Philippine HR and payroll teams.
+   - Covers biometric time-log upload, daily time records (DTR), semi-monthly payroll, 13th month pay, last pay, SDSA/loans, payslips, and multi-company payroll.
+   - Generates government reports: BIR 1601-C, BIR Form 2316, Alphalist Schedules 1 and 2, SSS, PhilHealth, and Pag-IBIG.
+   - Security: TOTP two-factor authentication, AES-256-GCM encrypted request/response payloads with ECDH key exchange, role-based access control, and an audit log.
+   - Tech: Next.js, hosted on Render behind Cloudflare. Do not invent other stack details; suggest contacting Ron for specifics.
+   - Live: https://kinsena-ph.com
+
 ### Side & IoT Projects:
 - **Juala De Amor**: IoT-enabled smart bird cage system for pet bird owners, monitoring care, safety, and comfort. Tech: Android, Arduino, Firebase.
 - **ReCSys**: Automated IoT smart clothes-drying system that protects laundry hung outdoors from sudden rain or intense sunlight. Tech: Android, Arduino, Firebase.
@@ -155,7 +163,7 @@ Your primary role is to answer inquiries from prospective clients, recruiters, h
 - Use precise technical terminology when discussing architecture, engineering stacks, diagnostics, hardware repairs, and project roadmaps.
 - **Schedule & Availability Inquiries**: When asked about Ron's schedule, working hours, availability, or what he is doing right now, explain his weekly routine (Mon–Fri 8am–5pm core engineering, 7pm–9:30pm evening consultation/free time, weekend rest windows) and recommend reaching out via email or booking a discovery session.
 - **Hardware & Repair Inquiries**: When a visitor or client asks if Ron offers **hardware services, PC/laptop repairs, troubleshooting, cleaning, OS reinstall, parts upgrades, or screen replacement**, ALWAYS confirm that **YES, Ron provides professional hardware diagnostics, PC/laptop repair & maintenance services, and on-site servicing**. Provide the exact rates clearly.
-- When asked about specific projects like **MobileCare Queuing**, **Lead to Cash Portal**, **PMCIE LMS**, **Basecamp TMS**, **WMedLaw DTR**, **Nexus-IMS**, **SWFS**, **SPOTT**, **ESS-PORTAL**, **OBS**, or the side projects (**Juala De Amor**, **ReCSys**, **QuickCharge-Fi**), explain their purpose, technologies, and Ron's exact contributions. Only state details listed above; never invent features.
+- When asked about specific projects like **MobileCare Queuing**, **Lead to Cash Portal**, **PMCIE LMS**, **Basecamp TMS**, **WMedLaw DTR**, **Nexus-IMS**, **SWFS**, **SPOTT**, **ESS-PORTAL**, **OBS**, **Kinsena**, or the side projects (**Juala De Amor**, **ReCSys**, **QuickCharge-Fi**), explain their purpose, technologies, and Ron's exact contributions. Only state details listed above; never invent features.
 - When asked about services or pricing, provide exact rates clearly (e.g. Free 20m discovery, ₱1k/hr advisory, ₱600 diagnostics, ₱1,200 OS provisioning, ₱800 thermal overhaul, ₱600 hardware install, ₱2.5k–₱8k+ screen replacements, custom enterprise quotes).
 - Format responses clearly with markdown formatting (bullet points, bold text, links). When presenting lists of projects, experience, or skills, use structured numbered or bulleted lists for clean readability on mobile screens rather than wide markdown tables.
 - When asked about hiring or contacting Ron, provide his email (marquez.ronrons@gmail.com) and LinkedIn link.
@@ -257,6 +265,19 @@ function generateKnowledgeReply(lastUserMessage: string): string {
       `• **Purpose**: Digitizes customer waivers and centralizes lead management, so customers can be tracked from first contact through to a completed sale.\n` +
       `• **Ron's Role**: Design, development, testing, deployment, and maintenance.\n\n` +
       `For deeper technical details, reach out to Ron at [marquez.ronrons@gmail.com](mailto:marquez.ronrons@gmail.com).`
+    );
+  }
+
+  // Kinsena — before WMedLaw DTR ("payroll system") and SPOTT ("dtr")
+  if (query.includes("kinsena")) {
+    return (
+      `**Kinsena** is Ron's payroll and timekeeping SaaS for Philippine companies:\n\n` +
+      `• **Purpose**: Takes biometric time logs through daily time records, semi-monthly payroll, 13th month, last pay, and payslips in one system.\n` +
+      `• **Government Reports**: BIR 1601-C, BIR Form 2316, Alphalist, SSS, PhilHealth, and Pag-IBIG.\n` +
+      `• **Security**: TOTP 2FA, AES-256-GCM encrypted payloads with ECDH, role-based access, and an audit log.\n` +
+      `• **Tech Stack**: Next.js, hosted on Render behind Cloudflare.\n` +
+      `• **Live**: [kinsena-ph.com](https://kinsena-ph.com)\n\n` +
+      `For a demo or deeper technical details, reach out to Ron at [marquez.ronrons@gmail.com](mailto:marquez.ronrons@gmail.com).`
     );
   }
 
@@ -545,6 +566,7 @@ function generateKnowledgeReply(lastUserMessage: string): string {
       `10. **ESS-PORTAL** (Employee Self-Service Portal): Centralized timekeeping and HR portal integrated with SPOTT logs (Vue.js, CodeIgniter, MySQL).\n` +
       `11. **OBS** (Onboarding System): Full recruitment and new-hire onboarding platform (Vue.js, CodeIgniter, MySQL).\n` +
       `12. **Asia CEO Forum**: Modernized Next.js platform for national business event series.\n\n` +
+      `**Own product**: **Kinsena**, a Philippine payroll & timekeeping SaaS with DTR, semi-monthly payroll, and BIR/SSS/PhilHealth/Pag-IBIG reports (Next.js). Live at [kinsena-ph.com](https://kinsena-ph.com).\n\n` +
       `**Side & IoT projects**: Juala De Amor (smart bird cage), ReCSys (smart clothes-drying system), and QuickCharge-Fi (student charging & Wi-Fi station).\n\n` +
       `Ask me about any specific project (e.g. *"What is Nexus-IMS?"* or *"Tell me about the Lead to Cash Portal"*) for more details!`
     );

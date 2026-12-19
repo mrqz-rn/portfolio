@@ -327,6 +327,31 @@ export const works = [
 
 export const projects = [
   {
+      id: 11,
+      name: 'Kinsena',
+      desc: "Philippine Payroll & Timekeeping SaaS",
+      description: 'A web-based payroll and timekeeping platform for Philippine HR and payroll teams. Kinsena takes biometric time logs through daily time records, semi-monthly payroll, payslips, and government reports (BIR, SSS, PhilHealth, Pag-IBIG) in one system.',
+      tech: ['NextJS', 'Render', 'Cloudflare'],
+      involvement: ['Product Design', 'Full-Stack Development', 'Deployment', 'Maintenance'],
+      company: "Kinsena",
+      link: "https://kinsena-ph.com/",
+      details: [
+        "Built Kinsena, a payroll and timekeeping SaaS for Philippine companies, covering the full flow from biometric time-log upload to daily time records, semi-monthly payroll runs, and payslips.",
+        "Implemented Philippine payroll rules and special runs, including 13th month pay, last pay, and SDSA/loan deductions, with multi-company support and a payroll pipeline monitor for each pay period.",
+        "Generated government compliance reports: BIR 1601-C, BIR Form 2316, Alphalist Schedules 1 and 2, and SSS, PhilHealth, and Pag-IBIG remittances.",
+        "Secured the platform with TOTP two-factor authentication, AES-256-GCM encrypted request and response payloads using ECDH key exchange, role-based access control, and an audit log."
+      ],
+      images: [
+        'project/kinsena/img1.webp',
+        'project/kinsena/img2.webp',
+        'project/kinsena/img3.webp',
+        'project/kinsena/img4.webp',
+        'project/kinsena/img5.webp',
+        'project/kinsena/img6.webp',
+        'project/kinsena/img7.webp'
+      ]
+    },
+  {
       id: 10,
       name: 'WMedLaw DTR',
       desc: "DTR & Payroll System",

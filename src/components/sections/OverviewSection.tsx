@@ -9,6 +9,24 @@ import {
   Wrench
 } from "lucide-react";
 import { jobs, certs, services, works } from "../../data";
+import {
+  CountUp,
+  EASE_OUT,
+  Magnetic,
+  Reveal,
+  SectionLabel,
+  SplitWords,
+  SpotlightCard,
+  StaggerGroup,
+  fadeIn,
+  fadeUp,
+  pageMotionProps,
+  spring,
+  stagger,
+} from "../ui/motion";
+
+// Same divider pattern as before: matches the 2 / 3 / 5 column breakpoints
+const STAT_BORDERS = ["border-r", "sm:border-r", "border-r", "sm:border-r", ""];
 
 interface OverviewSectionProps {
   onNavigate?: (tab: string) => void;
@@ -52,157 +70,168 @@ export function OverviewSection({ onNavigate, onSelectItem }: OverviewSectionPro
     return <Award className="w-8 h-8 text-zinc-800 dark:text-zinc-200" />;
   };
 
+  const stats: { value: string; label: string; onClick?: () => void }[] = [
+    { value: "3+ yrs", label: "Experience" },
+    { value: "15+", label: "Projects", onClick: () => onNavigate?.("projects") },
+    {
+      value: "7+",
+      label: "Certifications",
+      onClick: () => document.getElementById("certifications-section")?.scrollIntoView({ behavior: "smooth" }),
+    },
+    { value: "4+", label: "Companies" },
+    { value: "20+", label: "Tech Stack", onClick: () => onNavigate?.("stack") },
+  ];
+
+  const socials = [
+    { label: "github", href: "https://github.com/rnmrqz-pmc", aria: "GitHub Profile", external: true },
+    { label: "linkedin", href: "https://www.linkedin.com/in/ronmarquez/", aria: "LinkedIn Profile", external: true },
+    { label: "email", href: "mailto:marquez.ronrons@gmail.com", aria: "Send email to Ron Marquez", external: false },
+  ];
+
+  const half = Math.ceil(stackPills.length / 2);
+  const pillRows = [stackPills.slice(0, half), stackPills.slice(half)];
+
+  const linkAction = (label: string, tab: string) => (
+    <button
+      onClick={() => onNavigate?.(tab)}
+      className="group font-mono text-xs uppercase tracking-widest text-zinc-600 dark:text-zinc-400 hover:text-zinc-950 dark:hover:text-white flex items-center gap-1.5 transition-colors font-medium cursor-pointer"
+    >
+      <span className="link-underline">{label}</span>
+      <ArrowRight size={14} className="transition-transform duration-300 group-hover:translate-x-1" />
+    </button>
+  );
+
   return (
     <motion.section 
       key="overview"
-      initial={{ opacity: 0, x: 20 }}
-      animate={{ opacity: 1, x: 0 }}
-      exit={{ opacity: 0, x: -20 }}
-      className="max-w-4xl space-y-24"
+      {...pageMotionProps}
+      className="max-w-4xl space-y-28"
     >
       {/* 01 — HERO INTRO */}
-      <div className="space-y-12">
+      <div className="space-y-14">
         <div className="flex flex-col md:flex-row gap-10 md:gap-14 items-start">
           {/* Stylized Profile Avatar */}
-          <div className="w-36 h-36 md:w-44 md:h-44 rounded-3xl overflow-hidden bg-white dark:bg-zinc-900 border border-zinc-200/90 dark:border-zinc-800 shadow-md flex-shrink-0 relative group">
-            <img 
-              src="icons/user.webp" 
-              alt="Ron Marquez" 
-              width={176}
-              height={176}
-              loading="eager"
-              decoding="async"
-              className="w-full h-full object-cover grayscale contrast-110 group-hover:grayscale-0 transition-all duration-500"
-              referrerPolicy="no-referrer"
+          <motion.div
+            initial={{ opacity: 0, scale: 0.85, rotate: -4 }}
+            animate={{ opacity: 1, scale: 1, rotate: 0 }}
+            transition={{ ...spring, delay: 0.05 }}
+            className="relative flex-shrink-0"
+          >
+            {/* rotating dashed orbit */}
+            <motion.div
+              aria-hidden
+              animate={{ rotate: 360 }}
+              transition={{ duration: 40, repeat: Infinity, ease: "linear" }}
+              className="absolute -inset-3 rounded-[2rem] border border-dashed border-zinc-300/80 dark:border-zinc-700/80"
             />
-          </div>
+            <SpotlightCard
+              tilt
+              variants={fadeIn}
+              className="w-36 h-36 md:w-44 md:h-44 rounded-3xl overflow-hidden bg-white dark:bg-zinc-900 border border-zinc-200/90 dark:border-zinc-800 shadow-md group"
+            >
+              <img 
+                src="icons/user.webp" 
+                alt="Ron Marquez" 
+                width={176}
+                height={176}
+                loading="eager"
+                decoding="async"
+                className="w-full h-full object-cover grayscale contrast-110 group-hover:grayscale-0 group-hover:scale-105 transition-all duration-700"
+                referrerPolicy="no-referrer"
+              />
+            </SpotlightCard>
+          </motion.div>
 
           {/* Bio & Socials */}
           <div className="space-y-6 flex-1">
-            <h1 className="text-4xl md:text-5xl font-bold text-zinc-900 dark:text-white tracking-tight font-mono">
-              Ron Marquez
+            <motion.div
+              initial={{ opacity: 0, y: 8 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.5, ease: EASE_OUT }}
+              className="font-mono text-[11px] uppercase tracking-[0.2em] text-zinc-500 dark:text-zinc-400 flex items-center gap-3"
+            >
+              <span className="h-px w-8 bg-zinc-300 dark:bg-zinc-700" />
+              systems developer · philippines
+            </motion.div>
+
+            <h1 className="text-5xl md:text-7xl font-semibold text-zinc-900 dark:text-white tracking-[-0.045em] leading-[0.95]">
+              <SplitWords text="Ron Marquez" delay={0.1} each={0.12} />
             </h1>
             
-            <div className="space-y-4 text-zinc-600 dark:text-zinc-300 text-base md:text-lg leading-relaxed">
-              <p>
+            <motion.div
+              initial="hidden"
+              animate="show"
+              variants={stagger(0.12, 0.45)}
+              className="space-y-4 text-zinc-600 dark:text-zinc-300 text-base md:text-lg leading-relaxed max-w-[60ch]"
+            >
+              <motion.p variants={fadeUp}>
                 I&apos;m a systems developer. I build modern enterprise systems, web & mobile applications, and optimize digital business workflows.
-              </p>
-              <p>
+              </motion.p>
+              <motion.p variants={fadeUp}>
                 Right now I&apos;m building scalable solutions and internal tools. I love turning complex business requirements into clean, automated systems people actually use.
-              </p>
-            </div>
+              </motion.p>
+            </motion.div>
 
             {/* Social Text Links with Arrows */}
-            <div className="flex flex-wrap items-center gap-6 pt-2 font-mono text-sm">
-              <a 
-                href="https://github.com/rnmrqz-pmc" 
-                target="_blank" 
-                rel="noopener noreferrer" 
-                aria-label="GitHub Profile"
-                className="text-zinc-600 dark:text-zinc-400 hover:text-zinc-950 dark:hover:text-white flex items-center gap-1.5 transition-colors group font-medium"
-              >
-                <span>github</span>
-                <ArrowUpRight size={14} className="group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
-              </a>
-
-              <a 
-                href="https://www.linkedin.com/in/ronmarquez/" 
-                target="_blank" 
-                rel="noopener noreferrer" 
-                aria-label="LinkedIn Profile"
-                className="text-zinc-600 dark:text-zinc-400 hover:text-zinc-950 dark:hover:text-white flex items-center gap-1.5 transition-colors group font-medium"
-              >
-                <span>linkedin</span>
-                <ArrowUpRight size={14} className="group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
-              </a>
-
-              <a 
-                href="mailto:marquez.ronrons@gmail.com" 
-                aria-label="Send email to Ron Marquez"
-                className="text-zinc-600 dark:text-zinc-400 hover:text-zinc-950 dark:hover:text-white flex items-center gap-1.5 transition-colors group font-medium"
-              >
-                <span>email</span>
-                <ArrowUpRight size={14} className="group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
-              </a>
-            </div>
+            <motion.div
+              initial="hidden"
+              animate="show"
+              variants={stagger(0.08, 0.7)}
+              className="flex flex-wrap items-center gap-6 pt-2 font-mono text-sm"
+            >
+              {socials.map((s) => (
+                <motion.div key={s.label} variants={fadeUp}>
+                  <Magnetic strength={0.3}>
+                    <a 
+                      href={s.href}
+                      target={s.external ? "_blank" : undefined}
+                      rel={s.external ? "noopener noreferrer" : undefined}
+                      aria-label={s.aria}
+                      className="text-zinc-600 dark:text-zinc-400 hover:text-zinc-950 dark:hover:text-white flex items-center gap-1.5 transition-colors group font-medium py-1"
+                    >
+                      <span className="link-underline">{s.label}</span>
+                      <ArrowUpRight size={14} className="group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:rotate-12 transition-transform duration-300" />
+                    </a>
+                  </Magnetic>
+                </motion.div>
+              ))}
+            </motion.div>
           </div>
         </div>
 
         {/* Metric / Stats Strip */}
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-y-4 border-y border-zinc-200 dark:border-zinc-800 py-6">
-          <div className="px-4 py-2 border-r border-zinc-200 dark:border-zinc-800">
-            <div className="text-2xl font-bold text-zinc-900 dark:text-white flex items-center gap-1 font-mono">
-              3+ yrs <ArrowUpRight size={14} className="text-zinc-500 dark:text-zinc-400 text-xs" />
-            </div>
-            <div className="text-[10px] font-mono uppercase tracking-widest text-zinc-600 dark:text-zinc-400 mt-1 font-semibold">Experience</div>
-          </div>
-
-          <div className="px-4 py-2 sm:border-r border-zinc-200 dark:border-zinc-800">
-            <div 
-              onClick={() => onNavigate?.("projects")}
-              className="text-2xl font-bold text-zinc-900 dark:text-white flex items-center gap-1 font-mono cursor-pointer hover:text-black dark:hover:text-blue-400 transition-colors"
+        <StaggerGroup
+          each={0.08}
+          className="relative grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-y-4 border-y border-zinc-200 dark:border-zinc-800 py-6"
+        >
+          {stats.map((stat, i) => (
+            <motion.div
+              key={stat.label}
+              variants={fadeUp}
+              onClick={stat.onClick}
+              className={`group px-4 py-2 ${STAT_BORDERS[i] ?? ""} border-zinc-200 dark:border-zinc-800 ${stat.onClick ? "cursor-pointer" : ""}`}
             >
-              15+ <ArrowUpRight size={14} className="text-zinc-500 dark:text-zinc-400 text-xs" />
-            </div>
-            <div className="text-[10px] font-mono uppercase tracking-widest text-zinc-600 dark:text-zinc-400 mt-1 font-semibold">Projects</div>
-          </div>
-
-          <div className="px-4 py-2 border-r border-zinc-200 dark:border-zinc-800">
-            <div 
-              onClick={() => {
-                const el = document.getElementById("certifications-section");
-                if (el) el.scrollIntoView({ behavior: "smooth" });
-              }}
-              className="text-2xl font-bold text-zinc-900 dark:text-white flex items-center gap-1 font-mono cursor-pointer hover:text-black dark:hover:text-blue-400 transition-colors"
-            >
-              7+ <ArrowUpRight size={14} className="text-zinc-500 dark:text-zinc-400 text-xs" />
-            </div>
-            <div className="text-[10px] font-mono uppercase tracking-widest text-zinc-600 dark:text-zinc-400 mt-1 font-semibold">Certifications</div>
-          </div>
-
-          <div className="px-4 py-2 sm:border-r border-zinc-200 dark:border-zinc-800">
-            <div className="text-2xl font-bold text-zinc-900 dark:text-white flex items-center gap-1 font-mono">
-              4+ <ArrowUpRight size={14} className="text-zinc-500 dark:text-zinc-400 text-xs" />
-            </div>
-            <div className="text-[10px] font-mono uppercase tracking-widest text-zinc-600 dark:text-zinc-400 mt-1 font-semibold">Companies</div>
-          </div>
-
-          <div className="px-4 py-2">
-            <div 
-              onClick={() => onNavigate?.("stack")}
-              className="text-2xl font-bold text-zinc-900 dark:text-white flex items-center gap-1 font-mono cursor-pointer hover:text-black dark:hover:text-blue-400 transition-colors"
-            >
-              20+ <ArrowUpRight size={14} className="text-zinc-500 dark:text-zinc-400 text-xs" />
-            </div>
-            <div className="text-[10px] font-mono uppercase tracking-widest text-zinc-600 dark:text-zinc-400 mt-1 font-semibold">Tech Stack</div>
-          </div>
-        </div>
+              <div className={`text-2xl md:text-3xl font-semibold tracking-tight text-zinc-900 dark:text-white flex items-center gap-1 font-mono ${stat.onClick ? "group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors" : ""}`}>
+                <CountUp value={stat.value} />
+                <ArrowUpRight size={14} className={`text-zinc-500 dark:text-zinc-400 ${stat.onClick ? "transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" : ""}`} />
+              </div>
+              <div className="text-[10px] font-mono uppercase tracking-widest text-zinc-600 dark:text-zinc-400 mt-1 font-semibold">{stat.label}</div>
+            </motion.div>
+          ))}
+        </StaggerGroup>
       </div>
 
       {/* 02 — PROJECTS SECTION */}
       <div className="space-y-8">
-        <div className="flex items-center justify-between border-b border-zinc-200 dark:border-zinc-800 pb-4">
-          <h2 className="font-mono text-xs uppercase tracking-widest text-zinc-600 dark:text-zinc-400 font-semibold">
-            02 — projects
-          </h2>
-          <button 
-            onClick={() => onNavigate?.("projects")}
-            className="font-mono text-xs uppercase tracking-widest text-zinc-600 dark:text-zinc-400 hover:text-zinc-950 dark:hover:text-white flex items-center gap-1.5 transition-colors font-medium cursor-pointer"
-          >
-            <span>ALL PROJECTS</span>
-            <ArrowRight size={14} />
-          </button>
-        </div>
+        <SectionLabel index="02" title="projects" action={linkAction("ALL PROJECTS", "projects")} />
 
         {/* Featured Projects Cards Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-          {featuredProjects.map((project, idx) => (
-            <motion.div
+        <StaggerGroup each={0.1} className="grid grid-cols-1 md:grid-cols-3 gap-6">
+          {featuredProjects.map((project) => (
+            <SpotlightCard
               key={project.name}
-              initial={{ opacity: 0, y: 15 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: idx * 0.1 }}
-              className="bg-white dark:bg-[#121826] p-6 rounded-2xl border border-zinc-200/80 dark:border-zinc-800 shadow-xs hover:border-zinc-400 dark:hover:border-zinc-600 hover:shadow-md transition-all flex flex-col justify-between group cursor-pointer"
+              tilt
+              className="bg-white dark:bg-[#121826] p-6 rounded-2xl border border-zinc-200/80 dark:border-zinc-800 shadow-xs hover:shadow-lg hover:shadow-blue-900/5 transition-shadow flex flex-col justify-between group cursor-pointer"
               onClick={() => {
                 if (onSelectItem) {
                   onSelectItem({ ...project, type: 'project' });
@@ -216,10 +245,12 @@ export function OverviewSection({ onNavigate, onSelectItem }: OverviewSectionPro
                   <span className="text-[10px] font-mono uppercase tracking-wider px-2.5 py-1 rounded-md bg-zinc-100 dark:bg-zinc-800/90 text-zinc-700 dark:text-zinc-200 border border-zinc-200/80 dark:border-zinc-700 font-medium">
                     {project.company || "Project"}
                   </span>
-                  <ArrowUpRight size={16} className="text-zinc-500 dark:text-zinc-400 group-hover:text-zinc-900 dark:group-hover:text-white transition-colors" />
+                  <span className="w-8 h-8 rounded-full flex items-center justify-center border border-transparent group-hover:border-zinc-200 dark:group-hover:border-zinc-700 group-hover:bg-zinc-50 dark:group-hover:bg-zinc-800 transition-all duration-300">
+                    <ArrowUpRight size={16} className="text-zinc-500 dark:text-zinc-400 group-hover:text-zinc-900 dark:group-hover:text-white group-hover:rotate-45 transition-all duration-300" />
+                  </span>
                 </div>
                 
-                <h3 className="text-lg font-bold text-zinc-900 dark:text-white group-hover:text-black dark:group-hover:text-blue-400 transition-colors mb-2">
+                <h3 className="text-lg font-semibold tracking-tight text-zinc-900 dark:text-white group-hover:text-blue-700 dark:group-hover:text-blue-400 transition-colors mb-2">
                   {project.name}
                 </h3>
                 
@@ -228,7 +259,7 @@ export function OverviewSection({ onNavigate, onSelectItem }: OverviewSectionPro
                 </p>
               </div>
 
-              <div className="flex flex-wrap gap-1.5 pt-2 border-t border-zinc-100 dark:border-zinc-800">
+              <div className="flex flex-wrap gap-1.5 pt-3 border-t border-zinc-100 dark:border-zinc-800">
                 {project.tech?.slice(0, 3).map((t: string) => (
                   <span key={t} className="text-[10px] font-mono bg-zinc-100 dark:bg-zinc-800/90 border border-zinc-200/80 dark:border-zinc-700 px-2 py-0.5 rounded text-zinc-700 dark:text-zinc-200">
                     {t}
@@ -240,43 +271,35 @@ export function OverviewSection({ onNavigate, onSelectItem }: OverviewSectionPro
                   </span>
                 )}
               </div>
-            </motion.div>
+            </SpotlightCard>
           ))}
-        </div>
+        </StaggerGroup>
       </div>
 
       {/* 03 — EXPERIENCE SECTION */}
       <div className="space-y-8">
-        <div className="flex items-center justify-between border-b border-zinc-200 dark:border-zinc-800 pb-4">
-          <h2 className="font-mono text-xs uppercase tracking-widest text-zinc-600 dark:text-zinc-400 font-semibold">
-            03 — experience
-          </h2>
-          <button 
-            onClick={() => onNavigate?.("experience")}
-            className="font-mono text-xs uppercase tracking-widest text-zinc-600 dark:text-zinc-400 hover:text-zinc-950 dark:hover:text-white flex items-center gap-1.5 transition-colors font-medium cursor-pointer"
-          >
-            <span>FULL HISTORY</span>
-            <ArrowRight size={14} />
-          </button>
-        </div>
+        <SectionLabel index="03" title="experience" action={linkAction("FULL HISTORY", "experience")} />
 
         {/* Experience Compact Timeline List */}
-        <div className="space-y-1">
+        <StaggerGroup each={0.08} className="space-y-1">
           {jobs.map((job) => (
-            <div 
+            <motion.div 
               key={job.company + job.position}
+              variants={fadeUp}
               onClick={() => onNavigate?.("experience")}
-              className="flex flex-col md:flex-row md:items-center justify-between py-4 px-4 rounded-xl hover:bg-white/80 dark:hover:bg-zinc-800/50 transition-colors cursor-pointer group"
+              className="relative flex flex-col md:flex-row md:items-center justify-between py-4 px-4 rounded-xl cursor-pointer group overflow-hidden"
             >
-              <div className="flex items-center gap-6">
-                <span className="font-mono text-xs text-zinc-600 dark:text-zinc-400 font-medium w-16">
+              {/* hover wash that sweeps in from the left */}
+              <span aria-hidden className="absolute inset-0 rounded-xl bg-white/90 dark:bg-zinc-800/50 origin-left scale-x-0 group-hover:scale-x-100 transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]" />
+              <div className="relative flex items-center gap-6">
+                <span className="font-mono text-xs text-zinc-600 dark:text-zinc-400 font-medium w-16 tabular-nums">
                   {job.start.split(/\s+/)[1] || job.start}
                 </span>
-                <span className="font-bold text-zinc-900 dark:text-white group-hover:text-black dark:group-hover:text-blue-400 transition-colors">
+                <span className="font-semibold text-zinc-900 dark:text-white group-hover:text-blue-700 dark:group-hover:text-blue-400 transition-all duration-300 group-hover:translate-x-1">
                   {job.position}
                 </span>
               </div>
-              <div className="text-zinc-600 dark:text-zinc-400 font-mono text-xs mt-1 md:mt-0 flex items-center gap-2">
+              <div className="relative text-zinc-600 dark:text-zinc-400 font-mono text-xs mt-1 md:mt-0 flex items-center gap-2">
                 <span className="font-medium text-zinc-800 dark:text-zinc-200">{job.company}</span>
                 {job.location && (
                   <>
@@ -284,72 +307,78 @@ export function OverviewSection({ onNavigate, onSelectItem }: OverviewSectionPro
                     <span>{job.location}</span>
                   </>
                 )}
+                <ArrowRight size={13} className="max-md:hidden opacity-0 -translate-x-2 group-hover:opacity-100 group-hover:translate-x-0 transition-all duration-300" />
               </div>
-            </div>
+            </motion.div>
           ))}
-        </div>
+        </StaggerGroup>
 
-        {/* STACK CHIPS */}
-        <div className="pt-6 border-t border-zinc-200 dark:border-zinc-800 space-y-4">
+        {/* STACK CHIPS — two marquee rows drifting in opposite directions */}
+        <Reveal className="pt-6 border-t border-zinc-200 dark:border-zinc-800 space-y-5">
           <div className="flex items-center justify-between">
             <h3 className="font-mono text-xs uppercase tracking-widest text-zinc-600 dark:text-zinc-400 font-semibold">
               STACK
             </h3>
-            <button 
-              onClick={() => onNavigate?.("stack")}
-              className="font-mono text-xs uppercase tracking-widest text-zinc-600 dark:text-zinc-400 hover:text-zinc-950 dark:hover:text-white flex items-center gap-1.5 transition-colors font-medium cursor-pointer"
-            >
-              <span>VIEW ALL</span>
-              <ArrowRight size={14} />
-            </button>
+            {linkAction("VIEW ALL", "stack")}
           </div>
 
-          <div className="flex flex-wrap gap-2.5">
-            {stackPills.map((skill) => (
-              <span 
-                key={skill}
-                className="px-3.5 py-1.5 rounded-xl bg-white dark:bg-zinc-800/90 border border-zinc-200/80 dark:border-zinc-700 text-zinc-700 dark:text-zinc-200 hover:text-zinc-950 dark:hover:text-white hover:border-zinc-300 dark:hover:border-zinc-600 font-mono text-xs transition-colors"
+          <div className="space-y-3 mask-fade-x overflow-hidden group/marquee">
+            {pillRows.map((row, r) => (
+              <div
+                key={r}
+                className="flex w-max animate-marquee group-hover/marquee:[animation-play-state:paused]"
+                style={r === 1 ? { animationDirection: "reverse", animationDuration: "44s" } : undefined}
               >
-                {skill}
-              </span>
+                {[0, 1].map((copy) => (
+                  <div key={copy} aria-hidden={copy === 1} className="flex gap-2.5 pr-2.5">
+                    {row.map((skill) => (
+                      <span 
+                        key={skill + copy}
+                        className="px-3.5 py-1.5 rounded-xl bg-white dark:bg-zinc-800/90 border border-zinc-200/80 dark:border-zinc-700 text-zinc-700 dark:text-zinc-200 hover:text-zinc-950 dark:hover:text-white hover:border-blue-400/60 dark:hover:border-blue-500/60 hover:-translate-y-0.5 font-mono text-xs transition-all duration-300 whitespace-nowrap"
+                      >
+                        {skill}
+                      </span>
+                    ))}
+                  </div>
+                ))}
+              </div>
             ))}
-            <button 
-              onClick={() => onNavigate?.("stack")}
-              className="px-3.5 py-1.5 rounded-xl border border-dashed border-zinc-300 dark:border-zinc-700 text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white font-mono text-xs transition-colors cursor-pointer"
-            >
-              + more
-            </button>
           </div>
-        </div>
+
+          <button 
+            onClick={() => onNavigate?.("stack")}
+            className="px-3.5 py-1.5 rounded-xl border border-dashed border-zinc-300 dark:border-zinc-700 text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white hover:border-zinc-500 font-mono text-xs transition-colors cursor-pointer"
+          >
+            + more
+          </button>
+        </Reveal>
       </div>
 
       {/* 04 — CERTIFICATIONS */}
       <div id="certifications-section" className="space-y-8 scroll-mt-8">
-        <div className="flex items-center justify-between border-b border-zinc-200 dark:border-zinc-800 pb-4">
-          <h2 className="font-mono text-xs uppercase tracking-widest text-zinc-600 dark:text-zinc-400 font-semibold">
-            04 — certifications
-          </h2>
-          <span className="font-mono text-xs uppercase tracking-widest text-zinc-600 dark:text-zinc-400 font-medium">
-            7 Official Certifications
-          </span>
-        </div>
+        <SectionLabel
+          index="04"
+          title="certifications"
+          action={
+            <span className="font-mono text-xs uppercase tracking-widest text-zinc-600 dark:text-zinc-400 font-medium">
+              7 Official Certifications
+            </span>
+          }
+        />
 
         {/* Certification Cards Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-          {certs.map((cert, idx) => (
-            <motion.div
+        <StaggerGroup each={0.07} className="grid grid-cols-1 md:grid-cols-3 gap-6">
+          {certs.map((cert) => (
+            <SpotlightCard
               key={cert.title}
-              initial={{ opacity: 0, y: 15 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: idx * 0.05 }}
-              className="bg-white dark:bg-[#121826] p-8 rounded-2xl border border-zinc-200/80 dark:border-zinc-800 shadow-xs hover:border-zinc-400 dark:hover:border-zinc-600 hover:shadow-md transition-all flex flex-col items-center text-center justify-start group"
+              className="bg-white dark:bg-[#121826] p-8 rounded-2xl border border-zinc-200/80 dark:border-zinc-800 shadow-xs hover:shadow-lg hover:shadow-blue-900/5 transition-shadow flex flex-col items-center text-center justify-start group"
             >
-              <div className="w-14 h-14 rounded-2xl bg-zinc-50 dark:bg-zinc-800 border border-zinc-200/80 dark:border-zinc-700 flex items-center justify-center mb-6 group-hover:scale-105 transition-transform p-3">
+              <div className="w-14 h-14 rounded-2xl bg-zinc-50 dark:bg-zinc-800 border border-zinc-200/80 dark:border-zinc-700 flex items-center justify-center mb-6 group-hover:scale-110 group-hover:-rotate-6 transition-transform duration-500 p-3">
                 {getCertIcon(cert)}
               </div>
 
               <div className="space-y-2">
-                <h3 className="text-base font-bold text-zinc-900 dark:text-white group-hover:text-black dark:group-hover:text-blue-400 transition-colors leading-snug">
+                <h3 className="text-base font-semibold tracking-tight text-zinc-900 dark:text-white group-hover:text-blue-700 dark:group-hover:text-blue-400 transition-colors leading-snug">
                   {cert.title}
                 </h3>
                 <div className="text-[11px] font-mono text-zinc-600 dark:text-zinc-400 uppercase tracking-wider font-medium">
@@ -359,9 +388,9 @@ export function OverviewSection({ onNavigate, onSelectItem }: OverviewSectionPro
                   {cert.issued}
                 </div>
               </div>
-            </motion.div>
+            </SpotlightCard>
           ))}
-        </div>
+        </StaggerGroup>
       </div>
 
       {/* 05 — SERVICES / HIGHLIGHTS (Commented out)

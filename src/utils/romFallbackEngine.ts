@@ -24,6 +24,19 @@ export function getRomFallbackReply(userQuery: string): string {
     );
   }
 
+  // Kinsena — before WMedLaw DTR ("payroll system") and SPOTT ("dtr")
+  if (query.includes("kinsena")) {
+    return (
+      `**Kinsena** is Ron's payroll and timekeeping SaaS for Philippine companies:\n\n` +
+      `• **Purpose**: Takes biometric time logs through daily time records, semi-monthly payroll, 13th month, last pay, and payslips in one system.\n` +
+      `• **Government Reports**: BIR 1601-C, BIR Form 2316, Alphalist, SSS, PhilHealth, and Pag-IBIG.\n` +
+      `• **Security**: TOTP 2FA, AES-256-GCM encrypted payloads with ECDH, role-based access, and an audit log.\n` +
+      `• **Tech Stack**: Next.js, hosted on Render behind Cloudflare.\n` +
+      `• **Live**: [kinsena-ph.com](https://kinsena-ph.com)\n\n` +
+      `For a demo or deeper technical details, reach out to Ron at [marquez.ronrons@gmail.com](mailto:marquez.ronrons@gmail.com).`
+    );
+  }
+
   // WMedLaw DTR & Payroll — before SPOTT, which matches "dtr"
   if (
     query.includes("payroll system") ||
@@ -322,6 +335,7 @@ export function getRomFallbackReply(userQuery: string): string {
       `10. **ESS-PORTAL** (Employee Self-Service Portal): Centralized timekeeping and HR portal integrated with SPOTT logs (Vue.js, CodeIgniter, MySQL).\n` +
       `11. **OBS** (Onboarding System): Full recruitment and new-hire onboarding platform (Vue.js, CodeIgniter, MySQL).\n` +
       `12. **Asia CEO Forum**: Modernized Next.js platform for national business event series.\n\n` +
+      `**Own product**: **Kinsena**, a Philippine payroll & timekeeping SaaS with DTR, semi-monthly payroll, and BIR/SSS/PhilHealth/Pag-IBIG reports (Next.js). Live at [kinsena-ph.com](https://kinsena-ph.com).\n\n` +
       `**Side & IoT projects**: Juala De Amor (smart bird cage), ReCSys (smart clothes-drying system), and QuickCharge-Fi (student charging & Wi-Fi station).\n\n` +
       `Ask me about any specific project (e.g. *"What is Nexus-IMS?"* or *"Tell me about the Lead to Cash Portal"*) for more details!`
     );

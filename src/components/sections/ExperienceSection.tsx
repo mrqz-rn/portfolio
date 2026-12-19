@@ -1,6 +1,8 @@
-import { motion } from "motion/react";
+import { motion, useScroll, useSpring } from "motion/react";
+import { useRef } from "react";
 import { ExternalLink } from "lucide-react";
 import { jobs } from "../../data";
+import { EASE_OUT, PageHeader, fadeUp, pageMotionProps, stagger } from "../ui/motion";
 
 interface ExperienceSectionProps {
   onSelectItem?: (item: any) => void;
@@ -48,40 +50,51 @@ function formatDuration(start: string, end: string, customDuration?: string): st
 }
 
 export function ExperienceSection({}: ExperienceSectionProps) {
+  const timelineRef = useRef<HTMLDivElement>(null);
+  const { scrollYProgress } = useScroll({ target: timelineRef, offset: ["start 75%", "end 60%"] });
+  const progress = useSpring(scrollYProgress, { stiffness: 120, damping: 26, restDelta: 0.001 });
+
   return (
     <motion.section 
       key="experience"
-      initial={{ opacity: 0, x: 20 }}
-      animate={{ opacity: 1, x: 0 }}
-      exit={{ opacity: 0, x: -20 }}
-      className="max-w-4xl space-y-12"
+      {...pageMotionProps}
+      className="max-w-4xl space-y-14"
     >
       {/* Header */}
-      <div>
-        <h2 className="text-4xl md:text-5xl font-bold tracking-tight text-zinc-900 dark:text-white mb-4 font-mono">
-          Experience
-        </h2>
-        <p className="text-zinc-600 dark:text-zinc-300 text-base md:text-lg leading-relaxed max-w-3xl">
-          Over 3+ years building across systems development, software engineering, and website support — from internal enterprise platforms to scalable web solutions.
-        </p>
-      </div>
+      <PageHeader
+        title="Experience"
+        lede="Over 3+ years building across systems development, software engineering, and website support — from internal enterprise platforms to scalable web solutions."
+      />
 
       {/* Timeline List */}
-      <div className="relative space-y-16 pl-2 md:pl-0">
+      <div ref={timelineRef} className="relative space-y-16 pl-2 md:pl-0">
+        {/* Scroll-linked progress line drawn over the static connectors */}
+        <motion.div
+          aria-hidden
+          style={{ scaleY: progress }}
+          className="absolute left-[31.5px] md:left-[27.5px] top-6 bottom-0 w-px origin-top bg-gradient-to-b from-blue-500 via-blue-500/70 to-transparent z-[1] pointer-events-none"
+        />
         {jobs.map((exp, i) => {
           const duration = formatDuration(exp.start, exp.end, (exp as any).duration);
           return (
             <motion.div 
               key={exp.company + exp.position}
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: i * 0.1 }}
+              initial="hidden"
+              whileInView="show"
+              viewport={{ once: true, amount: 0.15 }}
+              variants={stagger(0.08)}
               className="relative flex gap-6 md:gap-8 group"
             >
               {/* Timeline Spine & Avatar */}
               <div className="flex flex-col items-center flex-shrink-0 relative">
                 {/* Avatar / Monogram Box */}
-                <div className="w-12 h-12 md:w-14 md:h-14 rounded-2xl bg-white dark:bg-[#121826] border border-zinc-200/90 dark:border-zinc-800 flex items-center justify-center text-xs font-mono font-bold text-zinc-900 dark:text-white shadow-xs relative z-10 overflow-hidden group-hover:border-zinc-400 dark:group-hover:border-zinc-600 group-hover:shadow-sm transition-all p-2">
+                <motion.div
+                  variants={{
+                    hidden: { opacity: 0, scale: 0.6, rotate: -8 },
+                    show: { opacity: 1, scale: 1, rotate: 0, transition: { type: "spring", stiffness: 300, damping: 20 } },
+                  }}
+                  whileHover={{ scale: 1.08, rotate: -4 }}
+                  className="w-12 h-12 md:w-14 md:h-14 rounded-2xl bg-white dark:bg-[#121826] border border-zinc-200/90 dark:border-zinc-800 flex items-center justify-center text-xs font-mono font-bold text-zinc-900 dark:text-white shadow-xs relative z-10 overflow-hidden group-hover:border-zinc-400 dark:group-hover:border-zinc-600 group-hover:shadow-sm transition-all p-2">
                   {exp.icon ? (
                     <img 
                       src={exp.icon} 
@@ -100,7 +113,7 @@ export function ExperienceSection({}: ExperienceSectionProps) {
                   >
                     {exp.monogram || exp.company.slice(0, 2).toUpperCase()}
                   </span>
-                </div>
+                </motion.div>
 
                 {/* Vertical connecting line */}
                 {i !== jobs.length - 1 && (
@@ -109,11 +122,11 @@ export function ExperienceSection({}: ExperienceSectionProps) {
               </div>
 
               {/* Content Area */}
-              <div className="flex-1 pb-4">
+              <motion.div variants={stagger(0.07, 0.05)} className="flex-1 pb-4">
                 {/* Company Info */}
-                <div className="space-y-1 mb-4">
+                <motion.div variants={fadeUp} className="space-y-1 mb-4">
                   <div className="flex flex-wrap items-center gap-3">
-                    <h3 className="text-xl md:text-2xl font-bold text-zinc-900 dark:text-white tracking-tight">
+                    <h3 className="text-xl md:text-3xl font-semibold text-zinc-900 dark:text-white tracking-[-0.03em]">
                       {exp.company}
                     </h3>
                     {exp.link && (
@@ -122,7 +135,7 @@ export function ExperienceSection({}: ExperienceSectionProps) {
                         target="_blank" 
                         rel="noopener noreferrer" 
                         aria-label={`Visit ${exp.company} website`}
-                        className="text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white transition-colors"
+                        className="text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white transition-all hover:-translate-y-0.5 hover:translate-x-0.5 inline-flex"
                         title={`Visit ${exp.company}`}
                       >
                         <ExternalLink size={16} />
@@ -145,15 +158,15 @@ export function ExperienceSection({}: ExperienceSectionProps) {
                       </>
                     )}
                   </div>
-                </div>
+                </motion.div>
 
                 {/* Sub-node / Role Timeline */}
-                <div className="pl-4 md:pl-6 border-l border-zinc-200 dark:border-zinc-800 relative space-y-4 my-6">
+                <motion.div variants={stagger(0.06)} className="pl-4 md:pl-6 border-l border-zinc-200 dark:border-zinc-800 relative space-y-4 my-6">
                   {/* Node dot */}
-                  <div className="absolute -left-[5px] top-1.5 w-2 h-2 rounded-full border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 group-hover:border-zinc-900 dark:group-hover:border-white group-hover:bg-zinc-900 dark:group-hover:bg-white transition-colors" />
+                  <div className="absolute -left-[5px] top-1.5 w-2 h-2 rounded-full border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 group-hover:border-blue-500 group-hover:bg-blue-500 group-hover:scale-150 transition-all duration-300" />
 
-                  <div>
-                    <h4 className="text-lg md:text-xl font-bold text-zinc-900 dark:text-white">
+                  <motion.div variants={fadeUp}>
+                    <h4 className="text-lg md:text-xl font-semibold tracking-tight text-zinc-900 dark:text-white">
                       {exp.position}
                     </h4>
                     <div className="text-zinc-500 dark:text-zinc-400 font-mono text-xs tracking-wider mt-1 flex flex-wrap items-center gap-2">
@@ -165,40 +178,48 @@ export function ExperienceSection({}: ExperienceSectionProps) {
                         </>
                       )}
                     </div>
-                  </div>
+                  </motion.div>
 
                   {/* Summary */}
-                  <p className="text-zinc-600 dark:text-zinc-300 text-sm md:text-base leading-relaxed">
+                  <motion.p variants={fadeUp} className="text-zinc-600 dark:text-zinc-300 text-sm md:text-base leading-relaxed max-w-[68ch]">
                     {exp.summary}
-                  </p>
+                  </motion.p>
 
                   {/* Detailed bullet points */}
                   {exp.details && exp.details.length > 0 && (
-                    <ul className="space-y-2.5 pt-2">
+                    <motion.ul variants={stagger(0.06)} className="space-y-2.5 pt-2">
                       {exp.details.map((detail, idx) => (
-                        <li key={idx} className="text-zinc-600 dark:text-zinc-300 text-sm leading-relaxed flex items-start gap-3">
+                        <motion.li
+                          key={idx}
+                          variants={{
+                            hidden: { opacity: 0, x: -12 },
+                            show: { opacity: 1, x: 0, transition: { duration: 0.45, ease: EASE_OUT } },
+                          }}
+                          className="text-zinc-600 dark:text-zinc-300 text-sm leading-relaxed flex items-start gap-3"
+                        >
                           <span className="text-zinc-400 dark:text-zinc-500 font-mono text-xs mt-1 shrink-0">•</span>
                           <span>{detail}</span>
-                        </li>
+                        </motion.li>
                       ))}
-                    </ul>
+                    </motion.ul>
                   )}
 
                   {/* Skills Chips */}
                   {exp.skills && exp.skills.length > 0 && (
-                    <div className="flex flex-wrap gap-2 pt-4">
+                    <motion.div variants={stagger(0.04)} className="flex flex-wrap gap-2 pt-4">
                       {exp.skills.map((skill) => (
-                        <span 
+                        <motion.span 
                           key={skill}
-                          className="px-3 py-1 rounded-lg bg-white dark:bg-zinc-800/90 border border-zinc-200/80 dark:border-zinc-700 text-zinc-700 dark:text-zinc-200 hover:text-zinc-950 dark:hover:text-white hover:border-zinc-300 dark:hover:border-zinc-600 font-mono text-xs transition-colors"
+                          variants={{ hidden: { opacity: 0, scale: 0.85 }, show: { opacity: 1, scale: 1 } }}
+                          className="px-3 py-1 rounded-lg bg-white dark:bg-zinc-800/90 border border-zinc-200/80 dark:border-zinc-700 text-zinc-700 dark:text-zinc-200 hover:text-zinc-950 dark:hover:text-white hover:border-blue-400/60 dark:hover:border-blue-500/60 hover:-translate-y-0.5 font-mono text-xs transition-all duration-300"
                         >
                           {skill}
-                        </span>
+                        </motion.span>
                       ))}
-                    </div>
+                    </motion.div>
                   )}
-                </div>
-              </div>
+                </motion.div>
+              </motion.div>
             </motion.div>
           );
         })}

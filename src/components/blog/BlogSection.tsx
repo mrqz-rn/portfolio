@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "motion/react";
+import { SplitWords, pageMotionProps } from "../ui/motion";
 import { 
   BookOpen, 
   Plus, 
@@ -264,9 +265,7 @@ export function BlogSection({ initialSlug, onPostSelect }: BlogSectionProps = {}
   return (
     <motion.section
       key="blog"
-      initial={{ opacity: 0, x: 20 }}
-      animate={{ opacity: 1, x: 0 }}
-      exit={{ opacity: 0, x: -20 }}
+      {...pageMotionProps}
       className="w-full max-w-4xl space-y-10"
     >
       {/* Top Header */}
@@ -276,8 +275,8 @@ export function BlogSection({ initialSlug, onPostSelect }: BlogSectionProps = {}
             <BookOpen size={15} />
             <span>Technical Insights & Engineering Notes</span>
           </div>
-          <h2 className="text-4xl md:text-5xl font-bold tracking-tight text-zinc-900 dark:text-white font-mono">
-            Blog & Articles
+          <h2 className="text-4xl md:text-6xl font-semibold tracking-[-0.035em] leading-[1.02] text-zinc-900 dark:text-white">
+            <SplitWords text="Blog & Articles" />
           </h2>
           <p className="text-zinc-600 dark:text-zinc-300 text-base md:text-lg leading-relaxed max-w-2xl mt-2">
             In-depth writings on enterprise software design, full-stack architectures, real-time queues, and embedded IoT systems.
