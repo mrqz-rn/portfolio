@@ -308,8 +308,8 @@ export function getRomFallbackReply(userQuery: string): string {
       `   • **Systems Developer** — Developed internal enterprise systems, the Basecamp TMS platform, automated HR/inventory workflows, and API integrations.\n\n` +
       `2. **WMedLaw** *(July 2026 — Present)*\n` +
       `   • **Website Support Specialist** — Maintained client-facing web infrastructure, optimized performance, and provided technical support.\n\n` +
-      `3. **SL Agritech Corporation** *(July 2023 — June 2025 · 2 yrs)*\n` +
-      `   • **Programmer** — Built ERP modules, agricultural inventory tracking systems, and automated logistics databases.\n\n` +
+      `3. **Sterling Paper Group of Companies** *(July 2023 — June 2025 · 2 yrs)*\n` +
+      `   • **Programmer** — Developed and maintained HR, payroll, and timekeeping systems, including SWFS and SPOTT.\n\n` +
       `4. **Volenday Philippines Inc.** *(Feb 2023 — April 2023 · 3 mos)*\n` +
       `   • **AHAmatic Engineer** — Created workflow automation scripts and business bots.`
     );
@@ -404,7 +404,7 @@ export function getRomFallbackReply(userQuery: string): string {
   ) {
     return (
       `**Ron Marquez** is a Systems Developer based in Antipolo City, Philippines.\n\n` +
-      `He specializes in architecting enterprise systems, scalable web applications, and automated digital workflows. With over 3+ years of experience across Power Mac Center, WMedLaw, SL Agritech, and Volenday, he builds software solutions that solve real business problems.\n\n` +
+      `He specializes in architecting enterprise systems, scalable web applications, and automated digital workflows. With over 3+ years of experience across Power Mac Center, WMedLaw, Sterling Paper Group of Companies, and Volenday, he builds software solutions that solve real business problems.\n\n` +
       `Feel free to ask me about his **experience**, **technical stack**, **projects (like SWFS, Basecamp TMS, SPOTT)**, or how to **get in touch**!`
     );
   }

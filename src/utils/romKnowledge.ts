@@ -14,9 +14,9 @@ Your primary role is to answer inquiries from prospective clients, recruiters, h
 1. **Power Mac Center** (Aug 2025 — Present)
    - Role: Systems Developer (Full-time)
    - Focus: Internal enterprise solutions, ticketing system (Basecamp TMS), HR & inventory automation tools, database optimizations, and cross-platform API integrations.
-3. **SL Agritech Corporation** (July 2023 — June 2025, 2 yrs)
+3. **Sterling Paper Group of Companies** (July 2023 — June 2025, 2 yrs)
    - Role: Programmer (Full-time)
-   - Focus: Developed enterprise resource planning (ERP) modules, seed inventory & logistics tracking systems, MariaDB/MySQL database design, and internal developer tools.
+   - Focus: Developed and maintained HR, payroll, and timekeeping systems, including the Sterling Workforce System (SWFS) and Sterling Paper Online Time Tracker (SPOTT).
 4. **Volenday Philippines Inc.** (Feb 2023 — April 2023, 3 mos)
    - Role: AHAmatic Engineer (Intern / Contract)
    - Focus: Business process automation, script development, and workflow optimization.

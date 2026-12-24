@@ -94,7 +94,7 @@ export function ExperienceSection({}: ExperienceSectionProps) {
                     show: { opacity: 1, scale: 1, rotate: 0, transition: { type: "spring", stiffness: 300, damping: 20 } },
                   }}
                   whileHover={{ scale: 1.08, rotate: -4 }}
-                  className="w-12 h-12 md:w-14 md:h-14 rounded-2xl bg-white dark:bg-[#121826] border border-zinc-200/90 dark:border-zinc-800 flex items-center justify-center text-xs font-mono font-bold text-zinc-900 dark:text-white shadow-xs relative z-10 overflow-hidden group-hover:border-zinc-400 dark:group-hover:border-zinc-600 group-hover:shadow-sm transition-all p-2">
+                  className={`w-12 h-12 md:w-14 md:h-14 rounded-2xl bg-white border border-zinc-200/90 dark:border-zinc-800 flex items-center justify-center text-xs font-mono font-bold text-zinc-900 dark:text-white shadow-xs relative z-10 overflow-hidden group-hover:border-zinc-400 dark:group-hover:border-zinc-600 group-hover:shadow-sm transition-all ${exp.wideLogo ? "p-0.5" : "p-2 dark:bg-[#121826]"}`}>
                   {exp.icon ? (
                     <img 
                       src={exp.icon} 
@@ -125,7 +125,7 @@ export function ExperienceSection({}: ExperienceSectionProps) {
               <motion.div variants={stagger(0.07, 0.05)} className="flex-1 pb-4">
                 {/* Company Info */}
                 <motion.div variants={fadeUp} className="space-y-1 mb-4">
-                  <div className="flex flex-wrap items-center gap-3">
+                  <div className="flex items-center gap-3">
                     <h3 className="text-xl md:text-3xl font-semibold text-zinc-900 dark:text-white tracking-[-0.03em]">
                       {exp.company}
                     </h3>

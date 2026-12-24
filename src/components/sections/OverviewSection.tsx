@@ -8,7 +8,7 @@ import {
   MessageSquare,
   Wrench
 } from "lucide-react";
-import { jobs, certs, services, works } from "../../data";
+import { jobs, certs, services, works, projects } from "../../data";
 import {
   CountUp,
   EASE_OUT,
@@ -28,13 +28,48 @@ import {
 // Same divider pattern as before: matches the 2 / 3 / 5 column breakpoints
 const STAT_BORDERS = ["border-r", "sm:border-r", "border-r", "sm:border-r", ""];
 
+const featuredProjects = [...works, ...projects]
+  .filter((project) => project.overview)
+  .sort((a, b) => a.overview.order - b.overview.order);
+
+const projectBackgrounds = {
+  queue: "from-slate-800 to-[#456588] text-white",
+  kinsena: "from-[#edf9f4] to-[#b9e3d6] dark:from-[#102622] dark:to-[#1e594d]",
+  l2c: "from-[#eff8ff] to-[#b6d9f4] dark:from-[#122538] dark:to-[#285176]",
+  basecamp: "from-[#f1f2ff] to-[#c4c9fa] dark:from-[#1b1e36] dark:to-[#393e78]",
+};
+
+function ProjectPreview({ project }: { project: typeof featuredProjects[number] }) {
+  const { images, overview } = project;
+  const screen = "absolute left-0 rounded-lg shadow-xl ring-1 ring-black/5";
+
+  switch (overview.preview) {
+    case "queue":
+      return (
+        <>
+          <img src={images[0]} alt="" loading="lazy" decoding="async" className={`top-[10%] w-[85%] ${screen}`} />
+          <img src={images[1]} alt="" loading="lazy" decoding="async" className="absolute right-0 top-0 w-[35%] [clip-path:inset(1.5%_5%_round_8%)]" />
+        </>
+      );
+    case "l2c":
+      return (
+        <span className={`top-0 aspect-[8/5] w-full overflow-hidden ${screen}`}>
+          <img src="/works/l2c/preview.webp" alt="" loading="lazy" decoding="async" className="size-full object-cover scale-[1.66]" />
+        </span>
+      );
+    case "kinsena":
+      return <img src={images[6]} alt="" loading="lazy" decoding="async" className={`top-0 w-full ${screen}`} />;
+    case "basecamp":
+      return <img src={images[1]} alt="" loading="lazy" decoding="async" className={`top-0 w-full ${screen}`} />;
+  }
+}
+
 interface OverviewSectionProps {
   onNavigate?: (tab: string) => void;
   onSelectItem?: (item: any) => void;
 }
 
 export function OverviewSection({ onNavigate, onSelectItem }: OverviewSectionProps) {
-  const featuredProjects = works.slice(0, 3);
   const stackPills = [
     "TypeScript", "Vue.js", "React", "Next.js", "Node.js", 
     "PHP", "CodeIgniter", "Laravel", "Django", "Flutter",
@@ -71,7 +106,7 @@ export function OverviewSection({ onNavigate, onSelectItem }: OverviewSectionPro
   };
 
   const stats: { value: string; label: string; onClick?: () => void }[] = [
-    { value: "3+ yrs", label: "Experience" },
+    { value: "4+ yrs", label: "Experience" },
     { value: "15+", label: "Projects", onClick: () => onNavigate?.("projects") },
     {
       value: "7+",
@@ -222,57 +257,40 @@ export function OverviewSection({ onNavigate, onSelectItem }: OverviewSectionPro
       </div>
 
       {/* 02 — PROJECTS SECTION */}
-      <div className="space-y-8">
+      <div className="@container space-y-8">
         <SectionLabel index="02" title="projects" action={linkAction("ALL PROJECTS", "projects")} />
 
-        {/* Featured Projects Cards Grid */}
-        <StaggerGroup each={0.1} className="grid grid-cols-1 md:grid-cols-3 gap-6">
-          {featuredProjects.map((project) => (
-            <SpotlightCard
-              key={project.name}
-              tilt
-              className="bg-white dark:bg-[#121826] p-6 rounded-2xl border border-zinc-200/80 dark:border-zinc-800 shadow-xs hover:shadow-lg hover:shadow-blue-900/5 transition-shadow flex flex-col justify-between group cursor-pointer"
-              onClick={() => {
-                if (onSelectItem) {
-                  onSelectItem({ ...project, type: 'project' });
-                } else if (onNavigate) {
-                  onNavigate("projects");
-                }
-              }}
-            >
-              <div>
-                <div className="flex items-center justify-between mb-4">
-                  <span className="text-[10px] font-mono uppercase tracking-wider px-2.5 py-1 rounded-md bg-zinc-100 dark:bg-zinc-800/90 text-zinc-700 dark:text-zinc-200 border border-zinc-200/80 dark:border-zinc-700 font-medium">
-                    {project.company || "Project"}
-                  </span>
-                  <span className="w-8 h-8 rounded-full flex items-center justify-center border border-transparent group-hover:border-zinc-200 dark:group-hover:border-zinc-700 group-hover:bg-zinc-50 dark:group-hover:bg-zinc-800 transition-all duration-300">
-                    <ArrowUpRight size={16} className="text-zinc-500 dark:text-zinc-400 group-hover:text-zinc-900 dark:group-hover:text-white group-hover:rotate-45 transition-all duration-300" />
-                  </span>
-                </div>
-                
-                <h3 className="text-lg font-semibold tracking-tight text-zinc-900 dark:text-white group-hover:text-blue-700 dark:group-hover:text-blue-400 transition-colors mb-2">
-                  {project.name}
-                </h3>
-                
-                <p className="text-zinc-600 dark:text-zinc-300 text-xs leading-relaxed line-clamp-3 mb-4">
-                  {project.desc || project.description}
-                </p>
-              </div>
+        <StaggerGroup each={0.08} className="grid grid-cols-1 gap-4 @xl:grid-cols-12">
+          {featuredProjects.map((project) => {
+            const { preview, summary, title } = { title: project.name, ...project.overview };
+            const wide = preview === "queue" || preview === "basecamp";
 
-              <div className="flex flex-wrap gap-1.5 pt-3 border-t border-zinc-100 dark:border-zinc-800">
-                {project.tech?.slice(0, 3).map((t: string) => (
-                  <span key={t} className="text-[10px] font-mono bg-zinc-100 dark:bg-zinc-800/90 border border-zinc-200/80 dark:border-zinc-700 px-2 py-0.5 rounded text-zinc-700 dark:text-zinc-200">
-                    {t}
+            return (
+              <SpotlightCard
+                key={preview}
+                className={`group flex flex-col overflow-hidden rounded-2xl border border-black/5 bg-linear-to-br shadow-xs transition-shadow hover:shadow-md dark:border-white/10 dark:text-white ${projectBackgrounds[preview]} ${wide ? "@xl:col-span-7" : "@xl:col-span-5"}`}
+              >
+                <button
+                  type="button"
+                  aria-labelledby={`project-${preview}`}
+                  aria-describedby={`summary-${preview}`}
+                  onClick={() => onSelectItem ? onSelectItem({ ...project, type: "project" }) : onNavigate?.("projects")}
+                  className="relative flex flex-1 cursor-pointer flex-col rounded-2xl px-5 pt-5 text-left focus-visible:-outline-offset-4 @2xl:px-6 @2xl:pt-6"
+                >
+                  <span id={`project-${preview}`} className="pr-10 text-xl font-semibold tracking-tight text-balance @2xl:text-2xl">
+                    {title}
                   </span>
-                ))}
-                {project.tech && project.tech.length > 3 && (
-                  <span className="text-[10px] font-mono text-zinc-600 dark:text-zinc-400 font-semibold self-center">
-                    +{project.tech.length - 3}
+                  <span className="absolute top-5 right-5 flex size-8 items-center justify-center rounded-full border border-current/15 bg-white/15 transition-colors group-hover:bg-white/35 @2xl:top-6 @2xl:right-6">
+                    <ArrowUpRight size={17} aria-hidden className="motion-safe:transition-transform motion-safe:group-hover:rotate-45" />
                   </span>
-                )}
-              </div>
-            </SpotlightCard>
-          ))}
+                  <span id={`summary-${preview}`} className="mt-1.5 mb-5 text-sm leading-relaxed text-pretty opacity-80 @2xl:mb-6">{summary}</span>
+                  <span className={`relative mt-auto w-full motion-safe:transition-transform motion-safe:duration-500 motion-safe:group-hover:-translate-y-1.5 ${wide ? "aspect-[5/2]" : "aspect-video"}`}>
+                    <ProjectPreview project={project} />
+                  </span>
+                </button>
+              </SpotlightCard>
+            );
+          })}
         </StaggerGroup>
       </div>
 
@@ -281,13 +299,13 @@ export function OverviewSection({ onNavigate, onSelectItem }: OverviewSectionPro
         <SectionLabel index="03" title="experience" action={linkAction("FULL HISTORY", "experience")} />
 
         {/* Experience Compact Timeline List */}
-        <StaggerGroup each={0.08} className="space-y-1">
+        <StaggerGroup each={0.08} className="@container space-y-1">
           {jobs.map((job) => (
             <motion.div 
               key={job.company + job.position}
               variants={fadeUp}
               onClick={() => onNavigate?.("experience")}
-              className="relative flex flex-col md:flex-row md:items-center justify-between py-4 px-4 rounded-xl cursor-pointer group overflow-hidden"
+              className="relative flex flex-col @xl:flex-row @xl:items-center justify-between gap-x-4 py-4 px-4 rounded-xl cursor-pointer group overflow-hidden"
             >
               {/* hover wash that sweeps in from the left */}
               <span aria-hidden className="absolute inset-0 rounded-xl bg-white/90 dark:bg-zinc-800/50 origin-left scale-x-0 group-hover:scale-x-100 transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]" />
@@ -299,7 +317,7 @@ export function OverviewSection({ onNavigate, onSelectItem }: OverviewSectionPro
                   {job.position}
                 </span>
               </div>
-              <div className="relative text-zinc-600 dark:text-zinc-400 font-mono text-xs mt-1 md:mt-0 flex items-center gap-2">
+              <div className="relative text-zinc-600 dark:text-zinc-400 font-mono text-xs mt-1 @xl:mt-0 flex items-center gap-2">
                 <span className="font-medium text-zinc-800 dark:text-zinc-200">{job.company}</span>
                 {job.location && (
                   <>
@@ -307,7 +325,7 @@ export function OverviewSection({ onNavigate, onSelectItem }: OverviewSectionPro
                     <span>{job.location}</span>
                   </>
                 )}
-                <ArrowRight size={13} className="max-md:hidden opacity-0 -translate-x-2 group-hover:opacity-100 group-hover:translate-x-0 transition-all duration-300" />
+                <ArrowRight size={13} className="hidden @xl:block opacity-0 -translate-x-2 group-hover:opacity-100 group-hover:translate-x-0 transition-all duration-300" />
               </div>
             </motion.div>
           ))}

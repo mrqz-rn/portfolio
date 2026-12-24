@@ -47,13 +47,14 @@ export const jobs = [
     {
         id: 2, 
         position: 'Programmer', 
-        company: 'SL Agritech Corporation', 
+        company: 'Sterling Paper Group of Companies',
         start: 'July 2023', 
         end: 'June 2025',
         link: 'https://www.sterlingpaper.com/',
-        icon: '/icons/Slac.webp', 
-        monogram: 'SLA',
-        color: '#dbd700ff',
+        icon: '/icons/sterling-paper.webp',
+        wideLogo: true,
+        monogram: 'SP',
+        color: '#ed1c24ff',
         location: 'Makati', 
         employmentType: 'Full-Time', 
         workSetup: 'On-Site',
@@ -173,6 +174,12 @@ export const works = [
   {
     id: 7,
     name: 'Mobile Care Queuing',
+    overview: {
+      order: 1,
+      preview: 'queue' as const,
+      title: 'Mobile Care Queuing System',
+      summary: 'Customers check in at a kiosk and follow their place in line on a live display.',
+    },
     link: "https://service-queue.mobilecareph.com",
     desc: "Queuing System",
     description: 'A real-time customer queue management system built for MobileCare, an Apple Authorized Service Provider (AASP). Streamlines customer intake, ticket dispensing, lane dispatching, and waiting area status displays via interactive kiosk stations and live boards.',
@@ -191,6 +198,12 @@ export const works = [
   {
     id: 7,
     name: 'Lead to Cash Portal',
+    overview: {
+      order: 3,
+      preview: 'l2c' as const,
+      title: 'L2C Portal',
+      summary: 'Digital waivers and lead tracking for Power Mac Center and The Loop.',
+    },
     link: "https://rsoconnect.powermaccenter.com",
     desc: "Digital Waiver & Lead Management",
     description: 'L2C Portal is an internal lead-to-cash platform for Power Mac Center and The Loop. It digitizes customer waivers and centralizes lead management, so customer interactions can be tracked from first contact through to a completed sale.',
@@ -226,6 +239,11 @@ export const works = [
 {
   id: 1,
   name: 'Basecamp TMS',
+  overview: {
+    order: 4,
+    preview: 'basecamp' as const,
+    summary: 'Trainers schedule sessions, track certifications and review team performance.',
+  },
   link: "https://tms.basecamp.com.ph",
   desc: "Training Monitoring System",
   description: 'A web-based Training Monitoring System designed to streamline the scheduling, tracking, and reporting of training activities across teams. Supports role-based access for Trainers, Supervisors, Managers, Admins, and Directors to manage training records, certifications, and performance analytics.',
@@ -329,6 +347,11 @@ export const projects = [
   {
       id: 11,
       name: 'Kinsena',
+      overview: {
+        order: 2,
+        preview: 'kinsena' as const,
+        summary: 'Turns biometric time logs into payslips for Philippine payroll teams.',
+      },
       desc: "Philippine Payroll & Timekeeping SaaS",
       description: 'A web-based payroll and timekeeping platform for Philippine HR and payroll teams. Kinsena takes biometric time logs through daily time records, semi-monthly payroll, payslips, and government reports (BIR, SSS, PhilHealth, Pag-IBIG) in one system.',
       tech: ['NextJS', 'Render', 'Cloudflare'],
