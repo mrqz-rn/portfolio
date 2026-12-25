@@ -1,6 +1,7 @@
 import { motion, AnimatePresence } from "motion/react";
 import { X, ExternalLink, Calendar, MapPin, ChevronLeft, ChevronRight, Briefcase, Layers } from "lucide-react";
 import { useState, useRef, SyntheticEvent, useEffect } from "react";
+import { ProjectDialog } from "./ProjectDialog";
 
 interface ModalProps {
   isOpen: boolean;
@@ -8,7 +9,15 @@ interface ModalProps {
   item: any;
 }
 
-export function Modal({ isOpen, onClose, item }: ModalProps) {
+export function Modal(props: ModalProps) {
+  if (props.item?.type === "project") {
+    return props.isOpen ? <ProjectDialog project={props.item} onClose={props.onClose} /> : null;
+  }
+
+  return <ExperienceModal {...props} />;
+}
+
+function ExperienceModal({ isOpen, onClose, item }: ModalProps) {
   const [currentIndex, setCurrentIndex] = useState(0);
   const [direction, setDirection] = useState(0);
   const [orientation, setOrientation] = useState<'landscape' | 'portrait'>('landscape');

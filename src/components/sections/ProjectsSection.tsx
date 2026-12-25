@@ -25,7 +25,7 @@ interface ProjectItem {
 
 type Filter = "all" | "enterprise" | "side";
 
-function ProjectGallery({ images, name, onExpand }: { images: string[]; name: string; onExpand: () => void }) {
+function ProjectGallery({ images, name, onExpand }: { images: string[]; name: string; onExpand: (index: number) => void }) {
   const [index, setIndex] = useState(0);
   const [direction, setDirection] = useState(0);
   const hasMultiple = images.length > 1;
@@ -72,7 +72,7 @@ function ProjectGallery({ images, name, onExpand }: { images: string[]; name: st
         </AnimatePresence>
 
         <button
-          onClick={onExpand}
+          onClick={() => onExpand(index)}
           aria-label={`View ${name} full screen`}
           title="View larger"
           className="absolute top-3 right-3 p-2 rounded-full bg-black/60 hover:bg-black text-white opacity-90 md:opacity-0 md:group-hover/gallery:opacity-100 transition-all cursor-pointer z-20"
@@ -178,7 +178,7 @@ export function ProjectsSection({ onSelectItem }: ProjectsSectionProps) {
         initial={{ opacity: 0, y: 10 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.5, ease: EASE_OUT, delay: 0.35 }}
-        className="flex items-center gap-6 border-b border-zinc-200 dark:border-zinc-800 overflow-x-auto"
+        className="flex items-center gap-6 border-b border-zinc-200 dark:border-zinc-800 overflow-x-auto overflow-y-hidden"
       >
         {tabs.map((tab) => (
           <button
@@ -214,7 +214,7 @@ export function ProjectsSection({ onSelectItem }: ProjectsSectionProps) {
           className="divide-y divide-zinc-200 dark:divide-zinc-800"
         >
           {displayedProjects.map((project, i) => {
-            const openDetails = () => onSelectItem({ ...project, type: "project" });
+            const openDetails = (expandedImage?: number) => onSelectItem({ ...project, type: "project", expandedImage });
             const reversed = i % 2 === 1;
 
             return (
@@ -294,7 +294,7 @@ export function ProjectsSection({ onSelectItem }: ProjectsSectionProps) {
                       </a>
                     )}
                     <button
-                      onClick={openDetails}
+                      onClick={() => openDetails()}
                       className="flex items-center gap-2 px-4 py-2.5 rounded-xl font-mono text-xs font-bold border border-zinc-300 dark:border-zinc-700 text-zinc-900 dark:text-white hover:border-zinc-900 dark:hover:border-white transition-colors cursor-pointer group/details"
                     >
                       Details

@@ -3,6 +3,7 @@ export const jobs = [
         id: 0, 
         position: 'Systems Developer', 
         company: 'Power Mac Center', 
+        link: 'https://business.powermaccenter.com/',
         start: 'Aug 2025', 
         end: 'Present',
         icon: '/icons/pmc.webp', 

@@ -9,6 +9,7 @@ import {
   Wrench
 } from "lucide-react";
 import { jobs, certs, services, works, projects } from "../../data";
+import { projectBackgrounds } from "../ui/projectBackgrounds";
 import {
   CountUp,
   EASE_OUT,
@@ -30,13 +31,6 @@ const STAT_BORDERS = ["border-r", "sm:border-r", "border-r", "sm:border-r", ""];
 const featuredProjects = [...works, ...projects]
   .filter((project) => project.overview)
   .sort((a, b) => a.overview.order - b.overview.order);
-
-const projectBackgrounds = {
-  queue: "from-slate-800 to-[#456588] text-white",
-  kinsena: "from-[#edf9f4] to-[#b9e3d6] dark:from-[#102622] dark:to-[#1e594d]",
-  l2c: "from-[#eff8ff] to-[#b6d9f4] dark:from-[#122538] dark:to-[#285176]",
-  basecamp: "from-[#f1f2ff] to-[#c4c9fa] dark:from-[#1b1e36] dark:to-[#393e78]",
-};
 
 function ProjectPreview({ project }: { project: typeof featuredProjects[number] }) {
   const { images, overview } = project;
