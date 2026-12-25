@@ -24,7 +24,7 @@ export function getRomFallbackReply(userQuery: string): string {
     );
   }
 
-  // Kinsena — before WMedLaw DTR ("payroll system") and SPOTT ("dtr")
+  // Kinsena — before SPOTT, which also matches "dtr"
   if (query.includes("kinsena")) {
     return (
       `**Kinsena** is Ron's payroll and timekeeping SaaS for Philippine companies:\n\n` +
@@ -34,20 +34,6 @@ export function getRomFallbackReply(userQuery: string): string {
       `• **Tech Stack**: Next.js, hosted on Render behind Cloudflare.\n` +
       `• **Live**: [kinsena-ph.com](https://kinsena-ph.com)\n\n` +
       `For a demo or deeper technical details, reach out to Ron at [marquez.ronrons@gmail.com](mailto:marquez.ronrons@gmail.com).`
-    );
-  }
-
-  // WMedLaw DTR & Payroll — before SPOTT, which matches "dtr"
-  if (
-    query.includes("payroll system") ||
-    query.includes("timekeeping-dtr") ||
-    (query.includes("wmed") && (query.includes("dtr") || query.includes("payroll") || query.includes("timekeeping")))
-  ) {
-    return (
-      `**WMedLaw DTR** is a Daily Time Record (DTR) and payroll system built for WMedLaw:\n\n` +
-      `• **Purpose**: Digitizes employee timekeeping, consolidates attendance records, and supports payroll processing.\n` +
-      `• **Tech Stack**: Next.js, Supabase, Vercel.\n\n` +
-      `For deeper technical details, reach out to Ron at [marquez.ronrons@gmail.com](mailto:marquez.ronrons@gmail.com).`
     );
   }
 
@@ -214,23 +200,6 @@ export function getRomFallbackReply(userQuery: string): string {
     );
   }
 
-  // WMedLaw
-  if (
-    query.includes("wmedlaw") ||
-    query.includes("wmed") ||
-    query.includes("law firm")
-  ) {
-    return (
-      `**WMedLaw** is the digital web platform and client management portal for a Texas-based legal firm:\n\n` +
-      `• **Purpose**: Serves as the central digital face for the law firm with high availability, SEO optimization, and streamlined client intake.\n` +
-      `• **Ron's Key Contributions**:\n` +
-      `  - Engineered responsive layouts, legal service directories, and client intake workflows.\n` +
-      `  - Implemented database caching optimizations and security hardening.\n` +
-      `  - Executed technical SEO strategies to increase organic search discovery.\n` +
-      `• **Tech Stack**: WordPress, PHP, JavaScript, SEO, UI/UX.`
-    );
-  }
-
   // Nexus-IMS (Trillion Residence)
   if (
     query.includes("nexus") ||
@@ -306,11 +275,9 @@ export function getRomFallbackReply(userQuery: string): string {
       `Ron has over **3+ years of professional experience** in systems development and software engineering:\n\n` +
       `1. **Power Mac Center** *(Aug 2025 — Present)*\n` +
       `   • **Systems Developer** — Developed internal enterprise systems, the Basecamp TMS platform, automated HR/inventory workflows, and API integrations.\n\n` +
-      `2. **WMedLaw** *(July 2026 — Present)*\n` +
-      `   • **Website Support Specialist** — Maintained client-facing web infrastructure, optimized performance, and provided technical support.\n\n` +
-      `3. **Sterling Paper Group of Companies** *(July 2023 — June 2025 · 2 yrs)*\n` +
+      `2. **Sterling Paper Group of Companies** *(July 2023 — June 2025 · 2 yrs)*\n` +
       `   • **Programmer** — Developed and maintained HR, payroll, and timekeeping systems, including SWFS and SPOTT.\n\n` +
-      `4. **Volenday Philippines Inc.** *(Feb 2023 — April 2023 · 3 mos)*\n` +
+      `3. **Volenday Philippines Inc.** *(Feb 2023 — April 2023 · 3 mos)*\n` +
       `   • **AHAmatic Engineer** — Created workflow automation scripts and business bots.`
     );
   }
@@ -327,14 +294,12 @@ export function getRomFallbackReply(userQuery: string): string {
       `2. **Lead to Cash Portal** (L2C): Digital waiver and lead management platform for Power Mac Center and The Loop.\n` +
       `3. **PMCIE LMS** (Learning Management System): Training batch administration, module tracking, and analytics dashboard (Vue.js, Laravel, MariaDB).\n` +
       `4. **Basecamp TMS** (Training Monitoring System): Training management and scheduling with OTRS integration (Vue.js, Laravel, MariaDB).\n` +
-      `5. **WMedLaw DTR** (DTR & Payroll System): Employee timekeeping and payroll system for WMedLaw (Next.js, Supabase, Vercel).\n` +
-      `6. **WMedLaw Web Platform**: Official website and client intake portal for a Texas-based law firm (WordPress, PHP).\n` +
-      `7. **Nexus-IMS** (Inventory Management System): Multi-warehouse inventory tracking & gatekeeper workflow for Trillion Residence (Vue.js, Laravel, MySQL).\n` +
-      `8. **SWFS** (Sterling Workforce System): Comprehensive HRIS & payroll solution with BIR Tax, Alphalist, and Last Pay computation (Vue.js, CodeIgniter, MariaDB).\n` +
-      `9. **SPOTT** (Sterling Paper Online Time Tracker): Mobile & web Daily Time Record (DTR) app (Ionic, Vue.js, CodeIgniter).\n` +
-      `10. **ESS-PORTAL** (Employee Self-Service Portal): Centralized timekeeping and HR portal integrated with SPOTT logs (Vue.js, CodeIgniter, MySQL).\n` +
-      `11. **OBS** (Onboarding System): Full recruitment and new-hire onboarding platform (Vue.js, CodeIgniter, MySQL).\n` +
-      `12. **Asia CEO Forum**: Modernized Next.js platform for national business event series.\n\n` +
+      `5. **Nexus-IMS** (Inventory Management System): Multi-warehouse inventory tracking & gatekeeper workflow for Trillion Residence (Vue.js, Laravel, MySQL).\n` +
+      `6. **SWFS** (Sterling Workforce System): Comprehensive HRIS & payroll solution with BIR Tax, Alphalist, and Last Pay computation (Vue.js, CodeIgniter, MariaDB).\n` +
+      `7. **SPOTT** (Sterling Paper Online Time Tracker): Mobile & web Daily Time Record (DTR) app (Ionic, Vue.js, CodeIgniter).\n` +
+      `8. **ESS-PORTAL** (Employee Self-Service Portal): Centralized timekeeping and HR portal integrated with SPOTT logs (Vue.js, CodeIgniter, MySQL).\n` +
+      `9. **OBS** (Onboarding System): Full recruitment and new-hire onboarding platform (Vue.js, CodeIgniter, MySQL).\n` +
+      `10. **Asia CEO Forum**: Modernized Next.js platform for national business event series.\n\n` +
       `**Own product**: **Kinsena**, a Philippine payroll & timekeeping SaaS with DTR, semi-monthly payroll, and BIR/SSS/PhilHealth/Pag-IBIG reports (Next.js). Live at [kinsena-ph.com](https://kinsena-ph.com).\n\n` +
       `**Side & IoT projects**: Juala De Amor (smart bird cage), ReCSys (smart clothes-drying system), and QuickCharge-Fi (student charging & Wi-Fi station).\n\n` +
       `Ask me about any specific project (e.g. *"What is Nexus-IMS?"* or *"Tell me about the Lead to Cash Portal"*) for more details!`
@@ -404,7 +369,7 @@ export function getRomFallbackReply(userQuery: string): string {
   ) {
     return (
       `**Ron Marquez** is a Systems Developer based in Antipolo City, Philippines.\n\n` +
-      `He specializes in architecting enterprise systems, scalable web applications, and automated digital workflows. With over 3+ years of experience across Power Mac Center, WMedLaw, Sterling Paper Group of Companies, and Volenday, he builds software solutions that solve real business problems.\n\n` +
+      `He specializes in architecting enterprise systems, scalable web applications, and automated digital workflows. With over 3+ years of experience across Power Mac Center, Sterling Paper Group of Companies, and Volenday, he builds software solutions that solve real business problems.\n\n` +
       `Feel free to ask me about his **experience**, **technical stack**, **projects (like SWFS, Basecamp TMS, SPOTT)**, or how to **get in touch**!`
     );
   }

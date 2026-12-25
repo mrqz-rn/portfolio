@@ -13,7 +13,6 @@ import {
   CountUp,
   EASE_OUT,
   Magnetic,
-  Reveal,
   SectionLabel,
   SplitWords,
   SpotlightCard,
@@ -47,8 +46,8 @@ function ProjectPreview({ project }: { project: typeof featuredProjects[number] 
     case "queue":
       return (
         <>
-          <img src={images[0]} alt="" loading="lazy" decoding="async" className={`top-[10%] w-[85%] ${screen}`} />
-          <img src={images[1]} alt="" loading="lazy" decoding="async" className="absolute right-0 top-0 w-[35%] [clip-path:inset(1.5%_5%_round_8%)]" />
+          <img src={images[2]} alt="" loading="lazy" decoding="async" className={`top-[5%] w-[72%] ${screen}`} />
+          <img src={images[1]} alt="" loading="lazy" decoding="async" className="absolute right-0 top-0 w-[32%] [clip-path:inset(1.5%_5%_round_8%)]" />
         </>
       );
     case "l2c":
@@ -106,14 +105,14 @@ export function OverviewSection({ onNavigate, onSelectItem }: OverviewSectionPro
   };
 
   const stats: { value: string; label: string; onClick?: () => void }[] = [
-    { value: "4+ yrs", label: "Experience" },
+    { value: "4+ yrs", label: "Experience", onClick: () => onNavigate?.("experience") },
     { value: "15+", label: "Projects", onClick: () => onNavigate?.("projects") },
     {
       value: "7+",
       label: "Certifications",
       onClick: () => document.getElementById("certifications-section")?.scrollIntoView({ behavior: "smooth" }),
     },
-    { value: "4+", label: "Companies" },
+    { value: "3+", label: "Companies" , onClick: () => onNavigate?.("experience")  },
     { value: "20+", label: "Tech Stack", onClick: () => onNavigate?.("stack") },
   ];
 
@@ -122,9 +121,6 @@ export function OverviewSection({ onNavigate, onSelectItem }: OverviewSectionPro
     { label: "linkedin", href: "https://www.linkedin.com/in/ronmarquez/", aria: "LinkedIn Profile", external: true },
     { label: "email", href: "mailto:marquez.ronrons@gmail.com", aria: "Send email to Ron Marquez", external: false },
   ];
-
-  const half = Math.ceil(stackPills.length / 2);
-  const pillRows = [stackPills.slice(0, half), stackPills.slice(half)];
 
   const linkAction = (label: string, tab: string) => (
     <button
@@ -331,8 +327,8 @@ export function OverviewSection({ onNavigate, onSelectItem }: OverviewSectionPro
           ))}
         </StaggerGroup>
 
-        {/* STACK CHIPS — two marquee rows drifting in opposite directions */}
-        <Reveal className="pt-6 border-t border-zinc-200 dark:border-zinc-800 space-y-5">
+        {/* TECH STACK */}
+        <div className="pt-6 border-t border-zinc-200 dark:border-zinc-800 space-y-5">
           <div className="flex items-center justify-between">
             <h3 className="font-mono text-xs uppercase tracking-widest text-zinc-600 dark:text-zinc-400 font-semibold">
               STACK
@@ -340,36 +336,23 @@ export function OverviewSection({ onNavigate, onSelectItem }: OverviewSectionPro
             {linkAction("VIEW ALL", "stack")}
           </div>
 
-          <div className="space-y-3 mask-fade-x overflow-hidden group/marquee">
-            {pillRows.map((row, r) => (
-              <div
-                key={r}
-                className="flex w-max animate-marquee group-hover/marquee:[animation-play-state:paused]"
-                style={r === 1 ? { animationDirection: "reverse", animationDuration: "44s" } : undefined}
+          <div className="flex flex-wrap gap-2.5">
+            {stackPills.map((skill) => (
+              <span
+                key={skill}
+                className="px-3.5 py-1.5 rounded-xl bg-white dark:bg-zinc-800/90 border border-zinc-200/80 dark:border-zinc-700 text-zinc-700 dark:text-zinc-200 hover:text-zinc-950 dark:hover:text-white hover:border-blue-400/60 dark:hover:border-blue-500/60 font-mono text-xs transition-colors whitespace-nowrap"
               >
-                {[0, 1].map((copy) => (
-                  <div key={copy} aria-hidden={copy === 1} className="flex gap-2.5 pr-2.5">
-                    {row.map((skill) => (
-                      <span 
-                        key={skill + copy}
-                        className="px-3.5 py-1.5 rounded-xl bg-white dark:bg-zinc-800/90 border border-zinc-200/80 dark:border-zinc-700 text-zinc-700 dark:text-zinc-200 hover:text-zinc-950 dark:hover:text-white hover:border-blue-400/60 dark:hover:border-blue-500/60 hover:-translate-y-0.5 font-mono text-xs transition-all duration-300 whitespace-nowrap"
-                      >
-                        {skill}
-                      </span>
-                    ))}
-                  </div>
-                ))}
-              </div>
+                {skill}
+              </span>
             ))}
+            <button
+              onClick={() => onNavigate?.("stack")}
+              className="px-3.5 py-1.5 rounded-xl border border-dashed border-zinc-300 dark:border-zinc-700 text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white hover:border-zinc-500 font-mono text-xs transition-colors cursor-pointer"
+            >
+              + more
+            </button>
           </div>
-
-          <button 
-            onClick={() => onNavigate?.("stack")}
-            className="px-3.5 py-1.5 rounded-xl border border-dashed border-zinc-300 dark:border-zinc-700 text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white hover:border-zinc-500 font-mono text-xs transition-colors cursor-pointer"
-          >
-            + more
-          </button>
-        </Reveal>
+        </div>
       </div>
 
       {/* 04 — CERTIFICATIONS */}

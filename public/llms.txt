@@ -22,8 +22,6 @@
 - **Lead to Cash Portal**: Digital waiver and lead management platform for Power Mac Center and The Loop.
 - **PMCIE LMS**: Web-based Learning Management System for PMC Institute for Excellence with automated batch scheduling, curriculum tracking, and analytics dashboards.
 - **Basecamp TMS**: Training Monitoring System streamlining scheduling, evaluation, and role-based training records.
-- **WMedLaw DTR**: Daily Time Record and payroll system for WMedLaw built with Next.js and Supabase.
-- **WMedLaw Web Platform**: Official website and client intake portal for a Texas-based law firm.
 - **Nexus-IMS**: Enterprise Inventory Management System with multi-warehouse tracking and gatekeeper approval workflows.
 - **SWFS**: HRIS and payroll solution with BIR tax, alphalist, and last pay computation.
 - **Kinsena**: Philippine payroll and timekeeping SaaS with biometric DTR, semi-monthly payroll, 13th month, last pay, and BIR/SSS/PhilHealth/Pag-IBIG reports (https://kinsena-ph.com).

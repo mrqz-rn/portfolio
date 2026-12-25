@@ -282,7 +282,7 @@ function PortfolioApp() {
             <h2 className="font-semibold text-base text-zinc-900 dark:text-white tracking-tight flex items-center gap-2">
               Ron Marquez
             </h2>
-            <div className="text-[11px] font-mono text-zinc-500 dark:text-zinc-400 mt-0.5">systems developer</div>
+            <div className="text-[11px] font-mono text-zinc-500 dark:text-zinc-400 mt-0.5">systems developer - devops - full stack</div>
           </div>
 
           {/* Nav Links */}

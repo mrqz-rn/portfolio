@@ -6,15 +6,10 @@
   --font-sans: "Geist", ui-sans-serif, system-ui, sans-serif;
   --font-mono: "Geist Mono", ui-monospace, SFMono-Regular, monospace;
 
-  --animate-marquee: marquee 38s linear infinite;
   --animate-drift-a: drift-a 26s ease-in-out infinite alternate;
   --animate-drift-b: drift-b 32s ease-in-out infinite alternate;
   --animate-shimmer: shimmer 2.4s ease-in-out infinite;
 
-  @keyframes marquee {
-    from { transform: translate3d(0, 0, 0); }
-    to { transform: translate3d(-50%, 0, 0); }
-  }
   @keyframes drift-a {
     0% { transform: translate3d(0, 0, 0) scale(1); }
     50% { transform: translate3d(12%, 8%, 0) scale(1.08); }
@@ -110,12 +105,6 @@
 }
 .dark .spotlight::before {
   background: radial-gradient(420px circle at var(--mx, 50%) var(--my, 50%), rgba(96, 165, 250, 0.10), transparent 45%);
-}
-
-/* Edge fade for horizontally scrolling rows */
-.mask-fade-x {
-  -webkit-mask-image: linear-gradient(to right, transparent, #000 8%, #000 92%, transparent);
-  mask-image: linear-gradient(to right, transparent, #000 8%, #000 92%, transparent);
 }
 
 /* Underline that grows from the left on hover */

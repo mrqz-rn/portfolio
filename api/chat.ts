@@ -14,13 +14,10 @@ Your primary role is to answer inquiries from prospective clients, recruiters, h
 1. **Power Mac Center** (Aug 2025 — Present)
    - Role: Systems Developer (Full-time)
    - Focus: Internal enterprise solutions, ticketing system (Basecamp TMS), HR & inventory automation tools, database optimizations, and cross-platform API integrations.
-2. **WMedLaw** (July 2026 — Present)
-   - Role: Website Support Specialist (Part-time / Remote)
-   - Focus: Client-facing web platforms, performance optimization, UI/UX maintenance, and technical support.
-3. **Sterling Paper Group of Companies** (July 2023 — June 2025, 2 yrs)
+2. **Sterling Paper Group of Companies** (July 2023 — June 2025, 2 yrs)
    - Role: Programmer (Full-time)
    - Focus: Developed and maintained HR, payroll, and timekeeping systems, including the Sterling Workforce System (SWFS) and Sterling Paper Online Time Tracker (SPOTT).
-4. **Volenday Philippines Inc.** (Feb 2023 — April 2023, 3 mos)
+3. **Volenday Philippines Inc.** (Feb 2023 — April 2023, 3 mos)
    - Role: AHAmatic Engineer (Intern / Contract)
    - Focus: Business process automation, script development, and workflow optimization.
 
@@ -47,48 +44,36 @@ Your primary role is to answer inquiries from prospective clients, recruiters, h
    - Built with role-based access control (Trainer, Supervisor, Assistant Supervisor, Manager, Director, Guest), calendar view, and custom OTRS integration to convert training requests into records.
    - Tech: Vue.js, Laravel, MariaDB, OTRS Integration, Tailwind CSS.
 
-5. **WMedLaw DTR (DTR & Payroll System)**:
-   - Internal Daily Time Record (DTR) and payroll system built for WMedLaw to digitize employee timekeeping, consolidate attendance records, and support payroll processing.
-   - Only the overview above is published; do not invent specific features or modules for this project. Suggest contacting Ron for specifics.
-   - Tech: Next.js, Supabase, Vercel.
-   - Live: https://timekeeping-dtr.vercel.app (login required)
-
-6. **WMedLaw Web Platform**:
-   - Official web platform and client management portal for WMedLaw, a Texas-based legal firm.
-   - Built with high availability, SEO optimization, responsive layout architectures, and streamlined client inquiry workflows.
-   - Tech: WordPress, PHP, JavaScript, SEO, UI/UX.
-   - Live: https://wmedlaw.com
-
-7. **Nexus-IMS (Inventory Management System)**:
+5. **Nexus-IMS (Inventory Management System)**:
    - Comprehensive multi-warehouse Inventory Management System developed for Trillion Residence.
    - Features Gatekeeper Administrative Approval workflow for stock transfers, stock-in provisioning, and stock-out deductions with immutable audit logs.
    - Includes real-time valuation dashboard, batch intake terminal with automated barcode generation, aging stock liabilities, consumption velocity analytics, and PDF/CSV reporting.
    - Tech: Vue.js, Laravel, MySQL, Tailwind CSS, REST APIs.
 
-8. **SWFS (Sterling Workforce System)**:
+6. **SWFS (Sterling Workforce System)**:
    - A modern enterprise HRIS and payroll solution built for Sterling Paper Group of Companies to replace legacy systems.
    - Ron led the implementation of major modules and optimizations: BIR Tax Computation, Alphalist Generation, Employee Clearance Processing, and Last Pay Computation.
    - Restructured data models to boost system performance and led legacy database migration.
    - Tech: Vue.js, PHP (CodeIgniter), MariaDB.
 
-9. **SPOTT (Sterling Paper Online Time Tracker)**:
+7. **SPOTT (Sterling Paper Online Time Tracker)**:
    - Mobile and web application serving as a digital Daily Time Record (DTR) for employees to track work hours accurately.
    - Ron served as Lead Developer, building RESTful APIs for user attendance logs (attlogs) and transition from manual to digital timekeeping.
    - Tech: Ionic, Vue.js, CodeIgniter, MariaDB.
 
-10. **ESS-PORTAL (Employee Self-Service Portal)**:
+8. **ESS-PORTAL (Employee Self-Service Portal)**:
    - Centralized self-service portal for employees and HR teams for timekeeping and request filing, integrated with SPOTT attendance logs.
    - Tech: Vue.js, CodeIgniter, MySQL.
 
-11. **OBS (Onboarding System)**:
+9. **OBS (Onboarding System)**:
    - Streamlines recruitment and onboarding from job posting and applications to new hire onboarding.
    - Tech: Vue.js, CodeIgniter, MySQL.
 
-12. **Asia CEO Forum Website**:
+10. **Asia CEO Forum Website**:
    - Modernized website for the premier national business event series in the Philippines.
    - Tech: Next.js, NoSQL.
 
-13. **Kinsena (Philippine Payroll & Timekeeping SaaS)**:
+11. **Kinsena (Philippine Payroll & Timekeeping SaaS)**:
    - Ron's own web-based payroll and timekeeping product for Philippine HR and payroll teams.
    - Covers biometric time-log upload, daily time records (DTR), semi-monthly payroll, 13th month pay, last pay, SDSA/loans, payslips, and multi-company payroll.
    - Generates government reports: BIR 1601-C, BIR Form 2316, Alphalist Schedules 1 and 2, SSS, PhilHealth, and Pag-IBIG.
@@ -163,7 +148,7 @@ Your primary role is to answer inquiries from prospective clients, recruiters, h
 - Use precise technical terminology when discussing architecture, engineering stacks, diagnostics, hardware repairs, and project roadmaps.
 - **Schedule & Availability Inquiries**: When asked about Ron's schedule, working hours, availability, or what he is doing right now, explain his weekly routine (Mon–Fri 8am–5pm core engineering, 7pm–9:30pm evening consultation/free time, weekend rest windows) and recommend reaching out via email or booking a discovery session.
 - **Hardware & Repair Inquiries**: When a visitor or client asks if Ron offers **hardware services, PC/laptop repairs, troubleshooting, cleaning, OS reinstall, parts upgrades, or screen replacement**, ALWAYS confirm that **YES, Ron provides professional hardware diagnostics, PC/laptop repair & maintenance services, and on-site servicing**. Provide the exact rates clearly.
-- When asked about specific projects like **MobileCare Queuing**, **Lead to Cash Portal**, **PMCIE LMS**, **Basecamp TMS**, **WMedLaw DTR**, **Nexus-IMS**, **SWFS**, **SPOTT**, **ESS-PORTAL**, **OBS**, **Kinsena**, or the side projects (**Juala De Amor**, **ReCSys**, **QuickCharge-Fi**), explain their purpose, technologies, and Ron's exact contributions. Only state details listed above; never invent features.
+- When asked about specific projects like **MobileCare Queuing**, **Lead to Cash Portal**, **PMCIE LMS**, **Basecamp TMS**, **Nexus-IMS**, **SWFS**, **SPOTT**, **ESS-PORTAL**, **OBS**, **Kinsena**, or the side projects (**Juala De Amor**, **ReCSys**, **QuickCharge-Fi**), explain their purpose, technologies, and Ron's exact contributions. Only state details listed above; never invent features.
 - When asked about services or pricing, provide exact rates clearly (e.g. Free 20m discovery, ₱1k/hr advisory, ₱600 diagnostics, ₱1,200 OS provisioning, ₱800 thermal overhaul, ₱600 hardware install, ₱2.5k–₱8k+ screen replacements, custom enterprise quotes).
 - Format responses clearly with markdown formatting (bullet points, bold text, links). When presenting lists of projects, experience, or skills, use structured numbered or bulleted lists for clean readability on mobile screens rather than wide markdown tables.
 - When asked about hiring or contacting Ron, provide his email (marquez.ronrons@gmail.com) and LinkedIn link.
@@ -268,7 +253,7 @@ function generateKnowledgeReply(lastUserMessage: string): string {
     );
   }
 
-  // Kinsena — before WMedLaw DTR ("payroll system") and SPOTT ("dtr")
+  // Kinsena — before SPOTT, which also matches "dtr"
   if (query.includes("kinsena")) {
     return (
       `**Kinsena** is Ron's payroll and timekeeping SaaS for Philippine companies:\n\n` +
@@ -278,20 +263,6 @@ function generateKnowledgeReply(lastUserMessage: string): string {
       `• **Tech Stack**: Next.js, hosted on Render behind Cloudflare.\n` +
       `• **Live**: [kinsena-ph.com](https://kinsena-ph.com)\n\n` +
       `For a demo or deeper technical details, reach out to Ron at [marquez.ronrons@gmail.com](mailto:marquez.ronrons@gmail.com).`
-    );
-  }
-
-  // WMedLaw DTR & Payroll — before SPOTT, which matches "dtr"
-  if (
-    query.includes("payroll system") ||
-    query.includes("timekeeping-dtr") ||
-    (query.includes("wmed") && (query.includes("dtr") || query.includes("payroll") || query.includes("timekeeping")))
-  ) {
-    return (
-      `**WMedLaw DTR** is a Daily Time Record (DTR) and payroll system built for WMedLaw:\n\n` +
-      `• **Purpose**: Digitizes employee timekeeping, consolidates attendance records, and supports payroll processing.\n` +
-      `• **Tech Stack**: Next.js, Supabase, Vercel.\n\n` +
-      `For deeper technical details, reach out to Ron at [marquez.ronrons@gmail.com](mailto:marquez.ronrons@gmail.com).`
     );
   }
 
@@ -323,23 +294,6 @@ function generateKnowledgeReply(lastUserMessage: string): string {
       `1. **Juala De Amor**: IoT smart bird cage system (Android, Arduino, Firebase).\n` +
       `2. **ReCSys**: Automated smart clothes-drying system (Android, Arduino, Firebase).\n` +
       `3. **QuickCharge-Fi**: Student charging & Wi-Fi station (Android, Arduino, PHP, MySQL).`
-    );
-  }
-
-  // WMedLaw
-  if (
-    query.includes("wmedlaw") ||
-    query.includes("wmed") ||
-    query.includes("law firm")
-  ) {
-    return (
-      `**WMedLaw** is the digital web platform and client management portal for a Texas-based legal firm:\n\n` +
-      `• **Purpose**: Serves as the central digital face for the law firm with high availability, SEO optimization, and streamlined client intake.\n` +
-      `• **Ron's Key Contributions**:\n` +
-      `  - Engineered responsive layouts, legal service directories, and client intake workflows.\n` +
-      `  - Implemented database caching optimizations and security hardening.\n` +
-      `  - Executed technical SEO strategies to increase organic search discovery.\n` +
-      `• **Tech Stack**: WordPress, PHP, JavaScript, SEO, UI/UX.`
     );
   }
 
@@ -536,11 +490,9 @@ function generateKnowledgeReply(lastUserMessage: string): string {
       `Ron has over **3+ years of professional experience** in systems development and software engineering:\n\n` +
       `1. **Power Mac Center** *(Aug 2025 — Present)*\n` +
       `   • **Systems Developer** — Developed internal enterprise systems, the Basecamp TMS platform, automated HR/inventory workflows, and API integrations.\n\n` +
-      `2. **WMedLaw** *(July 2026 — Present)*\n` +
-      `   • **Website Support Specialist** — Maintained client-facing web infrastructure, optimized performance, and provided technical support.\n\n` +
-      `3. **Sterling Paper Group of Companies** *(July 2023 — June 2025 · 2 yrs)*\n` +
+      `2. **Sterling Paper Group of Companies** *(July 2023 — June 2025 · 2 yrs)*\n` +
       `   • **Programmer** — Developed and maintained HR, payroll, and timekeeping systems, including SWFS and SPOTT.\n\n` +
-      `4. **Volenday Philippines Inc.** *(Feb 2023 — April 2023 · 3 mos)*\n` +
+      `3. **Volenday Philippines Inc.** *(Feb 2023 — April 2023 · 3 mos)*\n` +
       `   • **AHAmatic Engineer** — Created workflow automation scripts and business bots.`
     );
   }
@@ -558,14 +510,12 @@ function generateKnowledgeReply(lastUserMessage: string): string {
       `2. **Lead to Cash Portal** (L2C): Digital waiver and lead management platform for Power Mac Center and The Loop.\n` +
       `3. **PMCIE LMS** (Learning Management System): Training batch administration, module tracking, and analytics dashboard (Vue.js, Laravel, MariaDB).\n` +
       `4. **Basecamp TMS** (Training Monitoring System): Training management and scheduling with OTRS integration (Vue.js, Laravel, MariaDB).\n` +
-      `5. **WMedLaw DTR** (DTR & Payroll System): Employee timekeeping and payroll system for WMedLaw (Next.js, Supabase, Vercel).\n` +
-      `6. **WMedLaw Web Platform**: Official website and client intake portal for a Texas-based law firm (WordPress, PHP).\n` +
-      `7. **Nexus-IMS** (Inventory Management System): Multi-warehouse inventory tracking & gatekeeper workflow for Trillion Residence (Vue.js, Laravel, MySQL).\n` +
-      `8. **SWFS** (Sterling Workforce System): Comprehensive HRIS & payroll solution with BIR Tax, Alphalist, and Last Pay computation (Vue.js, CodeIgniter, MariaDB).\n` +
-      `9. **SPOTT** (Sterling Paper Online Time Tracker): Mobile & web Daily Time Record (DTR) app (Ionic, Vue.js, CodeIgniter).\n` +
-      `10. **ESS-PORTAL** (Employee Self-Service Portal): Centralized timekeeping and HR portal integrated with SPOTT logs (Vue.js, CodeIgniter, MySQL).\n` +
-      `11. **OBS** (Onboarding System): Full recruitment and new-hire onboarding platform (Vue.js, CodeIgniter, MySQL).\n` +
-      `12. **Asia CEO Forum**: Modernized Next.js platform for national business event series.\n\n` +
+      `5. **Nexus-IMS** (Inventory Management System): Multi-warehouse inventory tracking & gatekeeper workflow for Trillion Residence (Vue.js, Laravel, MySQL).\n` +
+      `6. **SWFS** (Sterling Workforce System): Comprehensive HRIS & payroll solution with BIR Tax, Alphalist, and Last Pay computation (Vue.js, CodeIgniter, MariaDB).\n` +
+      `7. **SPOTT** (Sterling Paper Online Time Tracker): Mobile & web Daily Time Record (DTR) app (Ionic, Vue.js, CodeIgniter).\n` +
+      `8. **ESS-PORTAL** (Employee Self-Service Portal): Centralized timekeeping and HR portal integrated with SPOTT logs (Vue.js, CodeIgniter, MySQL).\n` +
+      `9. **OBS** (Onboarding System): Full recruitment and new-hire onboarding platform (Vue.js, CodeIgniter, MySQL).\n` +
+      `10. **Asia CEO Forum**: Modernized Next.js platform for national business event series.\n\n` +
       `**Own product**: **Kinsena**, a Philippine payroll & timekeeping SaaS with DTR, semi-monthly payroll, and BIR/SSS/PhilHealth/Pag-IBIG reports (Next.js). Live at [kinsena-ph.com](https://kinsena-ph.com).\n\n` +
       `**Side & IoT projects**: Juala De Amor (smart bird cage), ReCSys (smart clothes-drying system), and QuickCharge-Fi (student charging & Wi-Fi station).\n\n` +
       `Ask me about any specific project (e.g. *"What is Nexus-IMS?"* or *"Tell me about the Lead to Cash Portal"*) for more details!`
