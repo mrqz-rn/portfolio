@@ -194,7 +194,7 @@ export const works = [
       "Built a centralized technician and admin management console with role-based access to call next tickets, reassign lanes, record repair intake logs, and monitor average customer wait times.",
       "Designed and optimized database schemas to capture operational metrics, customer throughput, and peak hour trends to assist management in workforce allocation."
     ],
-    images: ['works/queue/img1.webp', 'works/queue/img2.webp', 'works/queue/img3.webp']
+    images: ['works/queue/img1.webp', 'works/queue/img2.webp', 'works/queue/img3.webp', 'works/queue/kiosk.jpeg']
   },
   {
     id: 7,
