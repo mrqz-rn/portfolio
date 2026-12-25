@@ -1,6 +1,7 @@
 // Production server for Render (and any Node host).
 // Serves the Vite build from dist/ and runs the same handlers that Vercel
 // runs from api/, with the headers and rewrites from vercel.json.
+import "dotenv/config";
 import express, { type NextFunction, type Request, type Response } from "express";
 import path from "path";
 import { fileURLToPath } from "url";

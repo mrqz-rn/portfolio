@@ -3,7 +3,24 @@ import react from '@vitejs/plugin-react';
 import path from 'path';
 import { defineConfig, loadEnv, type Plugin } from 'vite';
 
-function chatDevServerPlugin(env: Record<string, string>): Plugin {
+function syncServerEnv(env: Record<string, string>) {
+  const keys = [
+    'GROQ_API_KEY',
+    'GROQ_MODEL',
+    'GEMINI_API_KEY',
+    'GEMINI_MODEL',
+    'ANTHROPIC_API_KEY',
+    'CLAUDE_API_KEY',
+    'CLAUDE_MODEL',
+  ];
+  for (const key of keys) {
+    if (env[key]) {
+      process.env[key] = env[key];
+    }
+  }
+}
+
+function chatDevServerPlugin(mode: string): Plugin {
   return {
     name: 'chat-dev-server-plugin',
     configureServer(server) {
@@ -13,14 +30,12 @@ function chatDevServerPlugin(env: Record<string, string>): Plugin {
           req.on('data', chunk => { body += chunk; });
           req.on('end', async () => {
             try {
-              // Ensure process.env has the loaded keys
-              process.env.GROQ_API_KEY = env.GROQ_API_KEY || process.env.GROQ_API_KEY;
-              process.env.GEMINI_API_KEY = env.GEMINI_API_KEY || process.env.GEMINI_API_KEY;
-              process.env.ANTHROPIC_API_KEY = env.ANTHROPIC_API_KEY || process.env.ANTHROPIC_API_KEY;
-              process.env.CLAUDE_API_KEY = env.CLAUDE_API_KEY || process.env.CLAUDE_API_KEY;
+              // Reload .env on each dev chat request so key/model updates work without restarting Vite.
+              const freshEnv = loadEnv(mode, '.', '');
+              syncServerEnv(freshEnv);
 
               const parsedBody = JSON.parse(body || '{}');
-              const { default: handler } = await import('./api/chat');
+              const { default: handler } = await server.ssrLoadModule('/api/chat.ts');
               
               const mockReq = { 
                 method: 'POST', 
@@ -29,9 +44,15 @@ function chatDevServerPlugin(env: Record<string, string>): Plugin {
                 headers: {
                   ...req.headers,
                   'x-forwarded-for': req.headers['x-forwarded-for'] || req.socket?.remoteAddress || '127.0.0.1',
-                  'x-groq-key': env.GROQ_API_KEY || process.env.GROQ_API_KEY,
-                  'x-gemini-key': env.GEMINI_API_KEY || process.env.GEMINI_API_KEY,
-                  'x-api-key': env.ANTHROPIC_API_KEY || process.env.ANTHROPIC_API_KEY
+                  ...(freshEnv.GROQ_API_KEY || process.env.GROQ_API_KEY
+                    ? { 'x-groq-key': freshEnv.GROQ_API_KEY || process.env.GROQ_API_KEY }
+                    : {}),
+                  ...(freshEnv.GEMINI_API_KEY || process.env.GEMINI_API_KEY
+                    ? { 'x-gemini-key': freshEnv.GEMINI_API_KEY || process.env.GEMINI_API_KEY }
+                    : {}),
+                  ...(freshEnv.ANTHROPIC_API_KEY || process.env.ANTHROPIC_API_KEY
+                    ? { 'x-api-key': freshEnv.ANTHROPIC_API_KEY || process.env.ANTHROPIC_API_KEY }
+                    : {}),
                 }
               };
               const mockRes = {
@@ -62,14 +83,10 @@ function chatDevServerPlugin(env: Record<string, string>): Plugin {
 
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, '.', '');
-  
-  process.env.GROQ_API_KEY = env.GROQ_API_KEY;
-  process.env.GEMINI_API_KEY = env.GEMINI_API_KEY;
-  process.env.ANTHROPIC_API_KEY = env.ANTHROPIC_API_KEY;
-  process.env.CLAUDE_API_KEY = env.CLAUDE_API_KEY;
+  syncServerEnv(env);
 
   return {
-    plugins: [react(), tailwindcss(), chatDevServerPlugin(env)],
+    plugins: [react(), tailwindcss(), chatDevServerPlugin(mode)],
     // API keys stay server-side: never `define` them into the client bundle.
     resolve: {
       alias: {

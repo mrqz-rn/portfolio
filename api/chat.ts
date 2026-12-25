@@ -642,11 +642,42 @@ export default async function handler(req: any, res: any) {
     ? (messages[messages.length - 1]?.content || "") 
     : "";
 
-  const groqKey = process.env.GROQ_API_KEY || req.headers["x-groq-key"];
-  const geminiKey = process.env.GEMINI_API_KEY || req.headers["x-gemini-key"];
-  const claudeKey = process.env.ANTHROPIC_API_KEY || process.env.CLAUDE_API_KEY || req.headers["x-api-key"];
+  const cleanKey = (value: unknown): string | undefined => {
+    if (typeof value !== "string") return undefined;
+    const trimmed = value.trim();
+    return trimmed && trimmed !== "undefined" ? trimmed : undefined;
+  };
 
-  const sendResponseAndLog = async (reply: string, provider: string) => {
+  const groqKey = cleanKey(process.env.GROQ_API_KEY) || cleanKey(req.headers["x-groq-key"]);
+  const geminiKey = cleanKey(process.env.GEMINI_API_KEY) || cleanKey(req.headers["x-gemini-key"]);
+  const claudeKey =
+    cleanKey(process.env.ANTHROPIC_API_KEY) ||
+    cleanKey(process.env.CLAUDE_API_KEY) ||
+    cleanKey(req.headers["x-api-key"]);
+
+  const uniqueModels = (models: Array<string | undefined>): string[] =>
+    models
+      .map(m => m?.trim())
+      .filter((m, idx, arr): m is string => Boolean(m) && arr.indexOf(m) === idx);
+
+  const groqModels = uniqueModels([
+    process.env.GROQ_MODEL,
+    "openai/gpt-oss-20b",
+    "qwen/qwen3.8-27b",
+    "openai/gpt-oss-120b",
+  ]);
+  const geminiModels = uniqueModels([
+    process.env.GEMINI_MODEL,
+    "gemini-2.5-flash",
+    "gemini-2.5-flash-lite",
+  ]);
+  const claudeModels = uniqueModels([
+    process.env.CLAUDE_MODEL,
+    "claude-haiku-4-5",
+    "claude-3-5-haiku-20241022",
+  ]);
+
+  const sendResponseAndLog = async (reply: string, provider: string, model?: string) => {
     // Background server-side logging if Supabase endpoint is available
     const supabaseUrl = process.env.VITE_SUPABASE_URL || process.env.SUPABASE_URL || "https://vgnfvkycjdckedpifcyl.supabase.co";
     const supabaseKey = process.env.VITE_SUPABASE_ANON_KEY || process.env.SUPABASE_ANON_KEY || process.env.SUPABASE_SERVICE_ROLE_KEY;
@@ -675,108 +706,126 @@ export default async function handler(req: any, res: any) {
       }).catch(err => console.warn("Background server chat log warning:", err));
     }
 
-    return res.status(200).json({ reply, provider, clientIp });
+    return res.status(200).json({ reply, provider, ...(model ? { model } : {}), clientIp });
   };
 
-  // Option 1: Groq API (Blazing Fast Inference)
+  // Option 1: Groq API (with automatic model fallback)
   if (groqKey) {
-    try {
-      const groqRes = await fetch("https://api.groq.com/openai/v1/chat/completions", {
-        method: "POST",
-        headers: {
-          "Authorization": `Bearer ${groqKey}`,
-          "Content-Type": "application/json"
-        },
-        body: JSON.stringify({
-          model: "groq/compound-mini",
-          messages: [
-            { role: "system", content: ROM_SYSTEM_PROMPT },
-            ...(messages || []).map((m: any) => ({
+    for (const model of groqModels) {
+      try {
+        const groqRes = await fetch("https://api.groq.com/openai/v1/chat/completions", {
+          method: "POST",
+          headers: {
+            "Authorization": `Bearer ${groqKey}`,
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify({
+            model,
+            messages: [
+              { role: "system", content: ROM_SYSTEM_PROMPT },
+              ...(messages || []).map((m: any) => ({
+                role: m.role === "assistant" ? "assistant" : "user",
+                content: m.content
+              }))
+            ],
+            max_tokens: 1536
+          })
+        });
+
+        if (groqRes.ok) {
+          const groqData = await groqRes.json();
+          const reply = groqData.choices?.[0]?.message?.content?.trim();
+          if (reply) {
+            return await sendResponseAndLog(reply, "groq", model);
+          }
+          console.warn(`Groq API (${model}) returned empty content, trying fallback model.`);
+        } else {
+          const err = await groqRes.text();
+          console.warn(`Groq API (${model}) failed (${groqRes.status}):`, err);
+          if (groqRes.status === 401) break;
+        }
+      } catch (e) {
+        console.warn(`Groq request error (${model}):`, e);
+      }
+    }
+  }
+
+  // Option 2: Gemini API (with automatic model fallback)
+  if (geminiKey) {
+    for (const model of geminiModels) {
+      try {
+        const geminiRes = await fetch(
+          `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${geminiKey}`,
+          {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              systemInstruction: {
+                parts: [{ text: ROM_SYSTEM_PROMPT }]
+              },
+              contents: (messages || []).map((m: any) => ({
+                role: m.role === "assistant" ? "model" : "user",
+                parts: [{ text: m.content }]
+              }))
+            })
+          }
+        );
+
+        if (geminiRes.ok) {
+          const geminiData = await geminiRes.json();
+          const geminiReply = geminiData.candidates?.[0]?.content?.parts?.[0]?.text?.trim();
+          if (geminiReply) {
+            return await sendResponseAndLog(geminiReply, "gemini", model);
+          }
+          console.warn(`Gemini API (${model}) returned empty content, trying fallback model.`);
+        } else {
+          const err = await geminiRes.text();
+          console.warn(`Gemini API (${model}) failed (${geminiRes.status}):`, err);
+          if (geminiRes.status === 401 || geminiRes.status === 403) break;
+        }
+      } catch (e) {
+        console.warn(`Gemini API call failed (${model}):`, e);
+      }
+    }
+  }
+
+  // Option 3: Claude API (with automatic model fallback)
+  if (claudeKey) {
+    for (const model of claudeModels) {
+      try {
+        const response = await fetch("https://api.anthropic.com/v1/messages", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "x-api-key": claudeKey,
+            "anthropic-version": "2023-06-01"
+          },
+          body: JSON.stringify({
+            model,
+            max_tokens: 1536,
+            system: ROM_SYSTEM_PROMPT,
+            messages: (messages || []).map((m: any) => ({
               role: m.role === "assistant" ? "assistant" : "user",
               content: m.content
             }))
-          ],
-          max_tokens: 1024
-        })
-      });
-
-      if (groqRes.ok) {
-        const groqData = await groqRes.json();
-        const reply = groqData.choices?.[0]?.message?.content;
-        if (reply) {
-          return await sendResponseAndLog(reply, "groq");
-        }
-      } else {
-        const err = await groqRes.text();
-        console.warn("Groq API note:", err);
-      }
-    } catch (e) {
-      console.warn("Groq request error:", e);
-    }
-  }
-
-  // Option 2: Gemini API
-  if (geminiKey) {
-    try {
-      const geminiRes = await fetch(
-        `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${geminiKey}`,
-        {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            systemInstruction: {
-              parts: [{ text: ROM_SYSTEM_PROMPT }]
-            },
-            contents: (messages || []).map((m: any) => ({
-              role: m.role === "assistant" ? "model" : "user",
-              parts: [{ text: m.content }]
-            }))
           })
-        }
-      );
+        });
 
-      if (geminiRes.ok) {
-        const geminiData = await geminiRes.json();
-        const geminiReply = geminiData.candidates?.[0]?.content?.parts?.[0]?.text;
-        if (geminiReply) {
-          return await sendResponseAndLog(geminiReply, "gemini");
+        if (response.ok) {
+          const data = await response.json();
+          const reply = data.content?.[0]?.text?.trim();
+          if (reply) {
+            return await sendResponseAndLog(reply, "claude", model);
+          }
+          console.warn(`Claude API (${model}) returned empty content, trying fallback model.`);
+        } else {
+          const err = await response.text();
+          console.warn(`Claude API (${model}) failed (${response.status}):`, err);
+          if (response.status === 401) break;
         }
+      } catch (error: any) {
+        console.warn(`Claude API call failed (${model}):`, error);
       }
-    } catch (e) {
-      console.warn("Gemini API call failed:", e);
-    }
-  }
-
-  // Option 3: Claude API
-  if (claudeKey) {
-    try {
-      const response = await fetch("https://api.anthropic.com/v1/messages", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          "x-api-key": claudeKey,
-          "anthropic-version": "2023-06-01"
-        },
-        body: JSON.stringify({
-          model: "claude-3-5-haiku-20241022",
-          max_tokens: 1024,
-          system: ROM_SYSTEM_PROMPT,
-          messages: (messages || []).map((m: any) => ({
-            role: m.role === "assistant" ? "assistant" : "user",
-            content: m.content
-          }))
-        })
-      });
-
-      if (response.ok) {
-        const data = await response.json();
-        const reply = data.content?.[0]?.text;
-        if (reply) {
-          return await sendResponseAndLog(reply, "claude");
-        }
-      }
-    } catch (error: any) {
-      console.warn("Claude API call failed:", error);
     }
   }
 
