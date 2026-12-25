@@ -17,13 +17,12 @@ import {
   Keyboard,
   Wrench,
   BookOpen,
-  LogIn,
   LogOut,
   User as UserIcon,
   Sparkles,
   ShieldAlert
 } from "lucide-react";
-import { useState, useEffect } from "react";
+import { Fragment, useState, useEffect } from "react";
 import { getMyStatus } from "./data";
 
 // UI Components
@@ -31,7 +30,7 @@ import { NavIcon } from "./components/ui/NavIcon";
 import { SocialIcon } from "./components/ui/SocialIcon";
 import { Modal } from "./components/ui/Modal";
 import { ChatBot } from "./components/chat/ChatBot";
-import { AuthModal } from "./components/auth/AuthModal";
+import { AdminSignIn } from "./components/auth/AdminSignIn";
 
 // Contexts
 import { AuthProvider, useAuth } from "./contexts/AuthContext";
@@ -50,7 +49,7 @@ import { BlogPost } from "./lib/supabase";
 import { preloadAssets } from "./utils/preload";
 import { EASE_OUT, snappy } from "./components/ui/motion";
 
-const KNOWN_TABS = ["overview", "experience", "projects", "blog", "stack", /* "services", */ "connect", "audit"];
+const KNOWN_TABS = ["overview", "experience", "projects", "blog", "stack", /* "services", */ "connect", "audit", "signin"];
 
 function parseRoute(pathname: string): { tab: string; blogSlug: string | null } {
   const clean = pathname.replace(/^\/+|\/+$/g, "");
@@ -134,7 +133,7 @@ function PortfolioApp() {
     return "light";
   });
 
-  const { user, profile, isAdmin, openAuthModal, signOut } = useAuth();
+  const { user, profile, isAdmin, loading: authLoading, signOut } = useAuth();
   const status = getMyStatus();
 
   useEffect(() => {
@@ -163,6 +162,14 @@ function PortfolioApp() {
   }, []);
 
   useEffect(() => {
+    if (activeTab === "signin" && isAdmin) {
+      window.history.replaceState({ tab: "blog", slug: null }, "", "/blog");
+      setActiveTab("blog");
+      setBlogSlug(null);
+    }
+  }, [activeTab, isAdmin]);
+
+  useEffect(() => {
     window.scrollTo({ top: 0, behavior: "instant" as ScrollBehavior });
   }, [activeTab]);
 
@@ -189,6 +196,10 @@ function PortfolioApp() {
       }
     }
   };
+
+  if (activeTab === "signin") {
+    return <AdminSignIn />;
+  }
 
   const closeModal = () => setSelectedItem(null);
 
@@ -231,8 +242,7 @@ function PortfolioApp() {
         </div>
         
         <div className="flex items-center gap-2">
-          {/* Mobile User Profile / Login Button */}
-          {user ? (
+          {user && (
             <div className="flex items-center gap-1.5 p-1 px-2.5 rounded-xl bg-white dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 text-xs font-mono">
               <span className="w-2 h-2 rounded-full bg-emerald-500" />
               <span className="truncate max-w-[90px] text-zinc-800 dark:text-zinc-200 font-medium">
@@ -247,14 +257,6 @@ function PortfolioApp() {
                 <LogOut size={12} />
               </button>
             </div>
-          ) : (
-            <button
-              onClick={() => openAuthModal("signin")}
-              className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-zinc-900 dark:bg-white text-white dark:text-zinc-900 text-xs font-mono font-bold shadow-xs active:scale-95 transition-all"
-            >
-              <LogIn size={12} />
-              <span>Sign In</span>
-            </button>
           )}
 
           {/* Mobile Theme Toggle */}
@@ -337,63 +339,47 @@ function PortfolioApp() {
 
         {/* Bottom Section */}
         <div className="space-y-4 pt-4 border-t border-zinc-200/80 dark:border-zinc-800/80">
-          {/* User Profile / Auth Status Widget */}
-          <div className="p-3 rounded-2xl bg-zinc-50 dark:bg-zinc-900 border border-zinc-200/80 dark:border-zinc-800">
-            {user ? (
-              <div className="space-y-2">
-                <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-2.5 overflow-hidden">
-                    <div className="w-7 h-7 rounded-full bg-zinc-900 dark:bg-zinc-800 text-white flex items-center justify-center font-bold text-xs shrink-0 overflow-hidden">
-                      {profile?.avatar_url ? (
-                        <img src={profile.avatar_url} alt="User Avatar" className="w-full h-full object-cover" />
-                      ) : (
-                        <UserIcon size={13} />
-                      )}
+          {user && (
+            <div className="space-y-2 p-3 rounded-2xl bg-zinc-50 dark:bg-zinc-900 border border-zinc-200/80 dark:border-zinc-800">
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-2.5 overflow-hidden">
+                  <div className="w-7 h-7 rounded-full bg-zinc-900 dark:bg-zinc-800 text-white flex items-center justify-center font-bold text-xs shrink-0 overflow-hidden">
+                    {profile?.avatar_url ? (
+                      <img src={profile.avatar_url} alt="User Avatar" className="w-full h-full object-cover" />
+                    ) : (
+                      <UserIcon size={13} />
+                    )}
+                  </div>
+                  <div className="truncate">
+                    <div className="text-xs font-bold font-mono text-zinc-900 dark:text-white truncate">
+                      {profile?.full_name || user.email?.split("@")[0]}
                     </div>
-                    <div className="truncate">
-                      <div className="text-xs font-bold font-mono text-zinc-900 dark:text-white truncate">
-                        {profile?.full_name || user.email?.split("@")[0]}
-                      </div>
-                      <div className="text-[10px] font-mono text-zinc-400 truncate">
-                        {user.email}
-                      </div>
+                    <div className="text-[10px] font-mono text-zinc-400 truncate">
+                      {user.email}
                     </div>
                   </div>
-
-                  {isAdmin && (
-                    <button
-                      onClick={() => handleNavigateTab("audit")}
-                      className="px-2 py-0.5 rounded-md bg-blue-50 dark:bg-blue-950/70 text-blue-700 dark:text-blue-300 font-mono text-[9px] font-bold border border-blue-200 dark:border-blue-800 hover:bg-blue-100 dark:hover:bg-blue-900/60 transition-all cursor-pointer"
-                      title="Open Chatbot Audit Logs"
-                    >
-                      AUDIT
-                    </button>
-                  )}
                 </div>
 
-                <button
-                  onClick={signOut}
-                  className="w-full flex items-center justify-center gap-1.5 py-1.5 rounded-lg bg-zinc-100 dark:bg-zinc-800 hover:bg-red-50 dark:hover:bg-red-950/40 text-zinc-600 hover:text-red-600 dark:text-zinc-400 dark:hover:text-red-300 font-mono text-[10px] font-semibold transition-colors cursor-pointer"
-                >
-                  <LogOut size={11} />
-                  <span>Sign Out</span>
-                </button>
+                {isAdmin && (
+                  <button
+                    onClick={() => handleNavigateTab("audit")}
+                    className="px-2 py-0.5 rounded-md bg-blue-50 dark:bg-blue-950/70 text-blue-700 dark:text-blue-300 font-mono text-[9px] font-bold border border-blue-200 dark:border-blue-800 hover:bg-blue-100 dark:hover:bg-blue-900/60 transition-all cursor-pointer"
+                    title="Open Chatbot Audit Logs"
+                  >
+                    AUDIT
+                  </button>
+                )}
               </div>
-            ) : (
-              <div className="text-center space-y-2">
-                <div className="text-[10px] font-mono text-zinc-500 dark:text-zinc-400">
-                  Join discussion & like posts
-                </div>
-                <button
-                  onClick={() => openAuthModal("signin")}
-                  className="w-full flex items-center justify-center gap-1.5 py-2 rounded-xl bg-zinc-900 dark:bg-white text-white dark:text-zinc-900 font-mono text-xs font-bold hover:bg-black dark:hover:bg-zinc-100 transition-all cursor-pointer shadow-xs active:scale-95"
-                >
-                  <LogIn size={13} />
-                  <span>Sign In / Register</span>
-                </button>
-              </div>
-            )}
-          </div>
+
+              <button
+                onClick={signOut}
+                className="w-full flex items-center justify-center gap-1.5 py-1.5 rounded-lg bg-zinc-100 dark:bg-zinc-800 hover:bg-red-50 dark:hover:bg-red-950/40 text-zinc-600 hover:text-red-600 dark:text-zinc-400 dark:hover:text-red-300 font-mono text-[10px] font-semibold transition-colors cursor-pointer"
+              >
+                <LogOut size={11} />
+                <span>Sign Out</span>
+              </button>
+            </div>
+          )}
 
           {/* Side Nav Theme Toggle */}
           <div className="space-y-1.5">
@@ -480,7 +466,11 @@ function PortfolioApp() {
             {activeTab === "experience" && <ExperienceSection key="experience" />}
             {activeTab === "projects" && <ProjectsSection key="projects" onSelectItem={setSelectedItem} />}
             {activeTab === "blog" && (
-              <BlogSection key="blog" initialSlug={blogSlug} onPostSelect={handleBlogPostSelect} />
+              <Fragment key="blog">
+                {!authLoading && (
+                  <BlogSection key={isAdmin ? "admin" : "guest"} initialSlug={blogSlug} onPostSelect={handleBlogPostSelect} />
+                )}
+              </Fragment>
             )}
             {activeTab === "stack" && <StackSection key="stack" />}
             {/* {activeTab === "services" && <ServicesSection onNavigate={handleNavigateTab} onSelectItem={setSelectedItem} />} */}
@@ -492,9 +482,6 @@ function PortfolioApp() {
 
       {/* Item Modal (Projects/Experience) */}
       <Modal isOpen={!!selectedItem} onClose={closeModal} item={selectedItem} />
-
-      {/* User Auth Modal */}
-      <AuthModal />
 
       {/* AI Assistant ChatBot */}
       <ChatBot />

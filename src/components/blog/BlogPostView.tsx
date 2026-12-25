@@ -12,10 +12,9 @@ import {
   User as UserIcon, 
   Share2, 
   Check, 
-  Loader2,
-  LogIn
+  Loader2
 } from "lucide-react";
-import { BlogPost, PostComment, isSupabaseConfigured, supabase } from "../../lib/supabase";
+import { BlogPost, PostComment, getDemoComments, isSupabaseConfigured, supabase } from "../../lib/supabase";
 import { useAuth } from "../../contexts/AuthContext";
 import { MarkdownRenderer } from "../ui/MarkdownRenderer";
 
@@ -24,15 +23,17 @@ interface BlogPostViewProps {
   onBack: () => void;
   onEditPost?: (post: BlogPost) => void;
   onDeletePost?: (postId: string) => void;
+  onCommentCountChange: (postId: string, count: number) => void;
 }
 
 export function BlogPostView({
   post,
   onBack,
   onEditPost,
-  onDeletePost
+  onDeletePost,
+  onCommentCountChange
 }: BlogPostViewProps) {
-  const { user, profile, isAdmin, openAuthModal } = useAuth();
+  const { user, profile, isAdmin, loading: authLoading } = useAuth();
 
   const [likesCount, setLikesCount] = useState(post.likes_count || 0);
   const [hasLiked, setHasLiked] = useState(post.user_has_liked || false);
@@ -40,6 +41,9 @@ export function BlogPostView({
 
   const [comments, setComments] = useState<PostComment[]>([]);
   const [commentsLoading, setCommentsLoading] = useState(true);
+  const [guestName, setGuestName] = useState("");
+  const [commentError, setCommentError] = useState("");
+  const [loadError, setLoadError] = useState(false);
   const [commentInput, setCommentInput] = useState("");
   const [submittingComment, setSubmittingComment] = useState(false);
   const [copied, setCopied] = useState(false);
@@ -81,62 +85,28 @@ export function BlogPostView({
   const wordCount = post.content ? post.content.split(/\s+/).length : 0;
   const readingTime = Math.max(1, Math.ceil(wordCount / 200));
 
-  // Fetch comments and like status
+  const commentFields = "*, user:profiles(full_name, avatar_url)";
+
   useEffect(() => {
     let isMounted = true;
 
     async function loadPostData() {
-      if (!isSupabaseConfigured) {
-        // Mock sample comments
-        if (isMounted) {
-          setComments([
-            {
-              id: "demo-c-1",
-              post_id: post.id,
-              user_id: "demo-user-1",
-              content: "Great breakdown of the architecture! The database indexing tips are super helpful.",
-              created_at: new Date(Date.now() - 3600000 * 4).toISOString(),
-              user: {
-                id: "demo-user-1",
-                email: "alex@example.com",
-                full_name: "Alex Rivera",
-                role: "user",
-                avatar_url: "https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&w=120&q=80",
-                created_at: new Date().toISOString()
-              }
-            },
-            {
-              id: "demo-c-2",
-              post_id: post.id,
-              user_id: "demo-user-2",
-              content: "Looking forward to implementing similar WebSocket queue broadcasts in our stack.",
-              created_at: new Date(Date.now() - 3600000 * 12).toISOString(),
-              user: {
-                id: "demo-user-2",
-                email: "sarah@example.com",
-                full_name: "Sarah Chen",
-                role: "user",
-                avatar_url: "https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&w=120&q=80",
-                created_at: new Date().toISOString()
-              }
-            }
-          ]);
-          setCommentsLoading(false);
-        }
-        return;
-      }
-
       try {
-        // Fetch comments with author profile
-        const { data: commentsData } = await supabase
+        if (!isSupabaseConfigured) {
+          setComments(getDemoComments(post.id));
+          return;
+        }
+
+        const { data: commentsData, error } = await supabase
           .from("comments")
-          .select("*, user:profiles(*)")
+          .select(commentFields)
           .eq("post_id", post.id)
           .order("created_at", { ascending: true });
 
-        if (isMounted && commentsData) {
-          setComments(commentsData as PostComment[]);
-        }
+        if (!isMounted) return;
+        if (error) throw error;
+        setComments(commentsData as PostComment[]);
+        setCommentsLoading(false);
 
         // Fetch like count
         const { count: likeCount } = await supabase
@@ -162,6 +132,7 @@ export function BlogPostView({
           }
         }
       } catch (err) {
+        if (isMounted) setLoadError(true);
         console.warn("Post data fetch warning:", err);
       } finally {
         if (isMounted) setCommentsLoading(false);
@@ -172,15 +143,10 @@ export function BlogPostView({
     return () => {
       isMounted = false;
     };
-  }, [post.id, user]);
+  }, [post.id, user?.id]);
 
   const handleToggleLike = async () => {
-    if (!user) {
-      openAuthModal("signin");
-      return;
-    }
-
-    if (likeLoading) return;
+    if (!user || likeLoading) return;
     setLikeLoading(true);
 
     const prevLiked = hasLiked;
@@ -193,19 +159,21 @@ export function BlogPostView({
     if (isSupabaseConfigured) {
       try {
         if (prevLiked) {
-          await supabase
+          const { error } = await supabase
             .from("likes")
             .delete()
             .eq("post_id", post.id)
             .eq("user_id", user.id);
+          if (error) throw error;
         } else {
-          await supabase
+          const { error } = await supabase
             .from("likes")
             .insert({
               post_id: post.id,
               user_id: user.id,
               created_at: new Date().toISOString()
             });
+          if (error) throw error;
         }
       } catch (err) {
         // Revert on error
@@ -219,72 +187,56 @@ export function BlogPostView({
 
   const handleAddComment = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!user) {
-      openAuthModal("signin");
-      return;
-    }
-
-    const trimmed = commentInput.trim();
-    if (!trimmed || submittingComment) return;
+    const content = commentInput.trim();
+    if (!content || submittingComment || commentsLoading || authLoading) return;
 
     setSubmittingComment(true);
+    setCommentError("");
+    const payload = {
+      post_id: post.id,
+      content,
+      user_id: user?.id,
+      guest_name: user ? undefined : guestName.trim() || null
+    };
 
     try {
+      let comment: PostComment;
       if (isSupabaseConfigured) {
         const { data, error } = await supabase
           .from("comments")
-          .insert({
-            post_id: post.id,
-            user_id: user.id,
-            content: trimmed,
-            created_at: new Date().toISOString()
-          })
-          .select("*, user:profiles(*)")
+          .insert(payload)
+          .select(commentFields)
           .single();
-
         if (error) throw error;
-        if (data) {
-          setComments(prev => [...prev, data as PostComment]);
-        }
+        comment = data as PostComment;
       } else {
-        // Local demo comment
-        const newMockComment: PostComment = {
-          id: `comment-${Date.now()}`,
-          post_id: post.id,
-          user_id: user.id,
-          content: trimmed,
-          created_at: new Date().toISOString(),
-          user: profile || {
-            id: user.id,
-            email: user.email || "",
-            full_name: user.user_metadata?.full_name || "You",
-            avatar_url: user.user_metadata?.avatar_url || "",
-            role: isAdmin ? "admin" : "user",
-            created_at: new Date().toISOString()
-          }
+        comment = {
+          ...payload,
+          id: crypto.randomUUID(),
+          user_id: null,
+          created_at: new Date().toISOString()
         };
-        setComments(prev => [...prev, newMockComment]);
+        localStorage.setItem(`blog:comments:${post.id}`, JSON.stringify([...comments, comment]));
       }
+      setComments(prev => [...prev, comment]);
+      onCommentCountChange(post.id, comments.length + 1);
       setCommentInput("");
-    } catch (err: any) {
-      alert("Failed to submit comment. Please try again.");
+    } catch {
+      setCommentError("Could not post your comment. Please try again.");
     } finally {
       setSubmittingComment(false);
     }
   };
 
   const handleDeleteComment = async (commentId: string) => {
-    if (!window.confirm("Delete this comment?")) return;
-
-    setComments(prev => prev.filter(c => c.id !== commentId));
-
-    if (isSupabaseConfigured) {
-      try {
-        await supabase.from("comments").delete().eq("id", commentId);
-      } catch (err) {
-        console.warn("Delete comment error:", err);
-      }
+    if (!isAdmin || !window.confirm("Delete this comment?")) return;
+    const { error } = await supabase.from("comments").delete().eq("id", commentId).select("id").single();
+    if (error) {
+      setCommentError("Could not delete the comment. Please try again.");
+      return;
     }
+    setComments(prev => prev.filter(c => c.id !== commentId));
+    onCommentCountChange(post.id, comments.length - 1);
   };
 
   const postUrl = typeof window !== "undefined"
@@ -421,110 +373,84 @@ export function BlogPostView({
         className="space-y-4 text-zinc-800 dark:text-zinc-200 leading-relaxed text-base prose dark:prose-invert max-w-none pt-4 border-t border-zinc-100 dark:border-zinc-800"
       />
 
-      {/* Like & Interaction Bar */}
-      <div className="flex items-center justify-between p-6 rounded-3xl bg-white dark:bg-[#121826] border border-zinc-200/80 dark:border-zinc-800 shadow-xs">
-        <div className="flex items-center gap-3">
-          <button
-            onClick={handleToggleLike}
-            disabled={likeLoading}
-            className={`flex items-center gap-2 px-5 py-2.5 rounded-2xl font-mono text-xs font-bold transition-all cursor-pointer active:scale-95 border ${
-              hasLiked
-                ? "bg-rose-50 dark:bg-rose-950/60 text-rose-600 dark:text-rose-400 border-rose-200 dark:border-rose-800 shadow-xs"
-                : "bg-zinc-50 dark:bg-zinc-900 text-zinc-700 dark:text-zinc-300 border-zinc-200 dark:border-zinc-700 hover:border-rose-300 dark:hover:border-rose-800"
-            }`}
-          >
-            <Heart size={16} className={`transition-transform ${hasLiked ? "fill-rose-500 text-rose-500 scale-110" : ""}`} />
-            <span>{likesCount} {likesCount === 1 ? "Like" : "Likes"}</span>
-          </button>
+      <section className="space-y-6 pt-4" aria-labelledby="comments-heading">
+        <div className="flex items-center justify-between gap-2 border-b border-zinc-200 dark:border-zinc-800 pb-3">
+          <h2 id="comments-heading" className="flex items-center gap-2 text-lg font-bold font-mono">
+            <MessageSquare size={18} />
+            Comments
+            <span className="text-sm font-normal text-zinc-500 dark:text-zinc-400">
+              ({commentsLoading || loadError ? post.comments_count || 0 : comments.length})
+            </span>
+          </h2>
 
-          <div className="flex items-center gap-2 px-4 py-2.5 rounded-2xl bg-zinc-50 dark:bg-zinc-900 border border-zinc-200/80 dark:border-zinc-700/80 font-mono text-xs text-zinc-600 dark:text-zinc-400 font-semibold">
-            <MessageSquare size={15} />
-            <span>{comments.length} Comments</span>
-          </div>
-        </div>
-
-        {!user && (
-          <button
-            onClick={() => openAuthModal("signin")}
-            className="flex items-center gap-1.5 font-mono text-xs font-semibold text-zinc-600 dark:text-zinc-400 hover:text-zinc-950 dark:hover:text-white transition-colors cursor-pointer"
-          >
-            <LogIn size={14} />
-            <span>Sign in to comment</span>
-          </button>
-        )}
-      </div>
-
-      {/* Comments Section */}
-      <section className="space-y-8 pt-4">
-        <div className="flex items-center justify-between border-b border-zinc-200 dark:border-zinc-800 pb-3">
-          <h3 className="text-xl font-bold font-mono text-zinc-900 dark:text-white flex items-center gap-2">
-            <span>Comments</span>
-            <span className="text-sm font-normal text-zinc-400 font-mono">({comments.length})</span>
-          </h3>
-        </div>
-
-        {/* Add Comment Input Form */}
-        <div className="p-6 rounded-3xl bg-white dark:bg-[#121826] border border-zinc-200/80 dark:border-zinc-800 shadow-xs">
           {user ? (
-            <form onSubmit={handleAddComment} className="space-y-4">
-              <div className="flex items-center gap-3">
-                <div className="w-8 h-8 rounded-full bg-zinc-900 dark:bg-zinc-800 text-white flex items-center justify-center font-bold font-mono text-xs overflow-hidden">
-                  {profile?.avatar_url ? (
-                    <img src={profile.avatar_url} alt="Profile" className="w-full h-full object-cover" />
-                  ) : (
-                    <UserIcon size={14} />
-                  )}
-                </div>
-                <div>
-                  <div className="font-mono text-xs font-bold text-zinc-900 dark:text-white">
-                    {profile?.full_name || user.email?.split("@")[0]}
-                  </div>
-                  <div className="font-mono text-[10px] text-zinc-400">{user.email}</div>
-                </div>
-              </div>
-
-              <textarea
-                rows={3}
-                required
-                value={commentInput}
-                onChange={(e) => setCommentInput(e.target.value)}
-                placeholder="Share your thoughts, feedback, or ask a technical question..."
-                className="w-full p-4 bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-700 rounded-2xl text-xs text-zinc-900 dark:text-white placeholder:text-zinc-400 focus:outline-none focus:border-zinc-900 dark:focus:border-white leading-relaxed font-sans"
-              />
-
-              <div className="flex justify-end">
-                <button
-                  type="submit"
-                  disabled={submittingComment || !commentInput.trim()}
-                  className="flex items-center gap-2 px-6 py-2.5 rounded-xl font-mono text-xs font-bold bg-zinc-900 dark:bg-white text-white dark:text-zinc-900 hover:bg-black dark:hover:bg-zinc-100 active:scale-95 transition-all cursor-pointer shadow-sm disabled:opacity-40"
-                >
-                  {submittingComment ? <Loader2 size={14} className="animate-spin" /> : <Send size={14} />}
-                  <span>Post Comment</span>
-                </button>
-              </div>
-            </form>
+            <button
+              onClick={handleToggleLike}
+              disabled={likeLoading}
+              aria-pressed={hasLiked}
+              className="flex items-center gap-2 rounded-xl border border-zinc-200 dark:border-zinc-700 px-3 py-2 font-mono text-xs font-semibold cursor-pointer hover:text-rose-500"
+            >
+              <Heart size={16} className={hasLiked ? "fill-rose-500 text-rose-500" : ""} />
+              {likesCount} {likesCount === 1 ? "Like" : "Likes"}
+            </button>
           ) : (
-            <div className="text-center py-6 space-y-4">
-              <div className="w-12 h-12 rounded-2xl bg-blue-50 dark:bg-blue-950/60 text-blue-600 dark:text-blue-400 flex items-center justify-center mx-auto">
-                <MessageSquare size={22} />
-              </div>
-              <div>
-                <h4 className="font-bold text-base text-zinc-900 dark:text-white font-mono">Join the Discussion</h4>
-                <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-1 max-w-sm mx-auto leading-relaxed">
-                  Sign in with your Email or Google account to leave comments and connect with other developers.
-                </p>
-              </div>
-              <button
-                type="button"
-                onClick={() => openAuthModal("signin")}
-                className="px-6 py-3 rounded-2xl bg-zinc-900 dark:bg-white text-white dark:text-zinc-900 font-mono text-xs font-bold hover:scale-105 active:scale-95 transition-all cursor-pointer shadow-md inline-flex items-center gap-2"
-              >
-                <LogIn size={15} />
-                <span>Sign in or Register</span>
-              </button>
-            </div>
+            <span className="flex items-center gap-1.5 font-mono text-xs text-zinc-600 dark:text-zinc-400">
+              <Heart size={15} className="text-rose-500" />
+              {likesCount} {likesCount === 1 ? "Like" : "Likes"}
+            </span>
           )}
         </div>
+
+        {post.published ? (
+          <form onSubmit={handleAddComment} className="space-y-4 p-5 sm:p-6 rounded-3xl bg-white dark:bg-[#121826] border border-zinc-200/80 dark:border-zinc-800 shadow-xs">
+            {user ? (
+              <p className="font-mono text-xs">Commenting as <strong>{profile?.full_name || "Ron Marquez"}</strong></p>
+            ) : (
+              <label className="block sm:max-w-xs">
+                <span className="form-label">Username (optional)</span>
+                <input
+                  type="text"
+                  name="username"
+                  autoComplete="nickname"
+                  maxLength={40}
+                  value={guestName}
+                  disabled={submittingComment}
+                  onChange={e => setGuestName(e.target.value)}
+                  placeholder="Anonymous"
+                  className="form-input mt-1.5 w-full"
+                />
+              </label>
+            )}
+
+            <label className="block">
+              <span className="form-label">Comment</span>
+              <textarea
+                name="comment"
+                rows={3}
+                required
+                maxLength={4000}
+                value={commentInput}
+                disabled={submittingComment}
+                onChange={e => setCommentInput(e.target.value)}
+                placeholder="Share your thoughts or ask a question…"
+                className="form-input mt-1.5 w-full block min-h-24 resize-y leading-relaxed"
+              />
+            </label>
+            {commentError && <p role="alert" className="text-sm text-red-700 dark:text-red-300">{commentError}</p>}
+            <div className="flex justify-end">
+              <button
+                type="submit"
+                disabled={authLoading || commentsLoading || submittingComment || !commentInput.trim()}
+                className="send-btn flex items-center gap-2 px-5 py-3 rounded-xl font-mono text-xs font-bold cursor-pointer disabled:opacity-40 disabled:cursor-default"
+              >
+                {submittingComment ? <Loader2 size={14} className="animate-spin" /> : <Send size={14} />}
+                Post Comment
+              </button>
+            </div>
+          </form>
+        ) : (
+          <p className="text-sm text-zinc-500 dark:text-zinc-400">Comments open when this article is published.</p>
+        )}
 
         {/* Comment Feed */}
         <div className="space-y-4">
@@ -533,14 +459,15 @@ export function BlogPostView({
               <Loader2 size={16} className="animate-spin" />
               <span>Loading comments...</span>
             </div>
+          ) : loadError && comments.length === 0 ? (
+            <p role="alert" className="text-sm text-zinc-500">Could not load the comments. Please refresh to try again.</p>
           ) : comments.length === 0 ? (
             <div className="p-8 text-center rounded-2xl border border-dashed border-zinc-200 dark:border-zinc-800 text-zinc-500 font-mono text-xs">
-              No comments yet. Be the first to leave a comment!
+              {post.published ? "No comments yet. Be the first to leave a comment!" : "No comments yet."}
             </div>
           ) : (
             comments.map((comment) => {
-              const isCommentAuthor = user && user.id === comment.user_id;
-              const canDelete = isCommentAuthor || isAdmin;
+              const isAuthor = !!comment.user_id && comment.user_id === post.author_id;
 
               return (
                 <div
@@ -558,10 +485,10 @@ export function BlogPostView({
                       </div>
                       <div>
                         <div className="flex items-center gap-2">
-                          <span className="font-mono text-xs font-bold text-zinc-900 dark:text-white">
-                            {comment.user?.full_name || "Community Member"}
+                          <span className="font-mono text-xs font-bold text-zinc-900 dark:text-white [overflow-wrap:anywhere]">
+                            {comment.user?.full_name || comment.guest_name || "Anonymous"}
                           </span>
-                          {comment.user?.role === "admin" && (
+                          {isAuthor && (
                             <span className="px-1.5 py-0.2 bg-blue-50 dark:bg-blue-950 text-blue-600 dark:text-blue-300 font-mono text-[9px] font-bold rounded border border-blue-200 dark:border-blue-800">
                               AUTHOR
                             </span>
@@ -578,7 +505,7 @@ export function BlogPostView({
                       </div>
                     </div>
 
-                    {canDelete && (
+                    {isAdmin && (
                       <button
                         onClick={() => handleDeleteComment(comment.id)}
                         className="p-1.5 text-zinc-400 hover:text-red-600 rounded-lg hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors cursor-pointer"
@@ -589,7 +516,7 @@ export function BlogPostView({
                     )}
                   </div>
 
-                  <p className="text-xs text-zinc-700 dark:text-zinc-300 leading-relaxed pl-11">
+                  <p className="text-xs text-zinc-700 dark:text-zinc-300 leading-relaxed pl-11 whitespace-pre-wrap [overflow-wrap:anywhere]">
                     {comment.content}
                   </p>
                 </div>

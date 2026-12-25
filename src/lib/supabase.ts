@@ -58,11 +58,12 @@ export interface BlogPost {
 export interface PostComment {
   id: string;
   post_id: string;
-  user_id: string;
+  user_id: string | null;
+  guest_name?: string | null;
   content: string;
   created_at: string;
   updated_at?: string;
-  user?: Profile;
+  user?: Pick<Profile, "full_name" | "avatar_url"> | null;
 }
 
 export interface PostLike {
@@ -590,11 +591,20 @@ export function unmarkPostAsDeleted(id: string, slug?: string): void {
   }
 }
 
+export function getDemoComments(postId: string): PostComment[] {
+  try {
+    const comments = JSON.parse(localStorage.getItem(`blog:comments:${postId}`) || "[]");
+    return Array.isArray(comments) ? comments : [];
+  } catch {
+    return [];
+  }
+}
+
 export function getActiveDemoPosts(): BlogPost[] {
   const deleted = getDeletedPostIdentifiers().map(d => d.toLowerCase());
   return INITIAL_DEMO_POSTS.filter(
     p => !deleted.includes(p.id.toLowerCase()) && !deleted.includes(p.slug.toLowerCase())
-  );
+  ).map(p => ({ ...p, comments_count: getDemoComments(p.id).length }));
 }
 
 /**
@@ -648,7 +658,7 @@ export async function deleteBlogPost(postId: string, slug?: string): Promise<{ s
   return { success: true };
 }
 
-export async function fetchPostBySlug(slug: string): Promise<BlogPost | null> {
+export async function fetchPostBySlug(slug: string, isAdmin = false): Promise<BlogPost | null> {
   const normalizedSlug = slug.trim().toLowerCase();
 
   // If this post was deleted by an admin, never return it
@@ -658,11 +668,9 @@ export async function fetchPostBySlug(slug: string): Promise<BlogPost | null> {
 
   if (isSupabaseConfigured) {
     try {
-      const { data, error } = await supabase
-        .from("posts")
-        .select("*, author:profiles(*)")
-        .eq("slug", normalizedSlug)
-        .maybeSingle();
+      const query = supabase.from("posts").select("*").eq("slug", normalizedSlug);
+      if (!isAdmin) query.eq("published", true);
+      const { data, error } = await query.maybeSingle();
 
       if (!error && data) {
         // If the database record id was marked deleted, skip it
@@ -684,6 +692,7 @@ export async function fetchPostBySlug(slug: string): Promise<BlogPost | null> {
     } catch (err) {
       console.warn("fetchPostBySlug Supabase error:", err);
     }
+    return null;
   }
 
   // Fallback to active demo posts (excluding any deleted ones)

@@ -23,7 +23,6 @@ import {
   Filter,
   X,
   Lock,
-  LogIn,
   Layers,
   Sparkles
 } from "lucide-react";
@@ -38,7 +37,7 @@ import {
 } from "../../lib/supabase";
 
 export function AuditSection() {
-  const { user, isAdmin, openAuthModal } = useAuth();
+  const { isAdmin } = useAuth();
   const [logs, setLogs] = useState<ChatbotLog[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [fromSupabase, setFromSupabase] = useState(false);
@@ -236,16 +235,6 @@ export function AuditSection() {
         <h2 className="text-2xl font-bold font-mono text-zinc-900 dark:text-white tracking-tight mb-2">
           Admin Access Required
         </h2>
-        <p className="text-sm text-zinc-500 dark:text-zinc-400 max-w-md mb-6 leading-relaxed">
-          The Chatbot Audit Module contains sensitive visitor telemetry, IP tracking, and client message history. Please authenticate as an authorized administrator.
-        </p>
-        <button
-          onClick={() => openAuthModal("signin")}
-          className="flex items-center gap-2 px-6 py-3 rounded-2xl bg-zinc-900 dark:bg-white text-white dark:text-zinc-900 font-mono text-xs font-bold shadow-md hover:scale-105 active:scale-95 transition-all cursor-pointer"
-        >
-          <LogIn size={15} />
-          <span>Sign In as Admin</span>
-        </button>
       </div>
     );
   }

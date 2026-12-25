@@ -20,7 +20,7 @@ export function BlogEditorModal({
   onSaveSuccess,
   onDeleteSuccess
 }: BlogEditorModalProps) {
-  const { user } = useAuth();
+  const { user, isAdmin } = useAuth();
   const isEditing = Boolean(postToEdit);
 
   const [title, setTitle] = useState("");
@@ -82,6 +82,12 @@ export function BlogEditorModal({
       return;
     }
 
+    const finalSlug = slug.trim() || generateSlug(title);
+    if (finalSlug.replace(/^\/+|\/+$/g, "").toLowerCase() === "signin") {
+      setErrorMsg("This URL is reserved for admin sign-in. Choose another slug.");
+      return;
+    }
+
     setErrorMsg("");
     setLoading(true);
 
@@ -89,8 +95,6 @@ export function BlogEditorModal({
       .split(",")
       .map(t => t.trim())
       .filter(Boolean);
-
-    const finalSlug = slug.trim() || generateSlug(title);
 
     const postPayload = {
       title: title.trim(),
@@ -182,7 +186,7 @@ export function BlogEditorModal({
     }
   };
 
-  if (!isOpen) return null;
+  if (!isOpen || !isAdmin) return null;
 
   return (
     <AnimatePresence>

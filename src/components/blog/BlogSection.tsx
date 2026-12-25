@@ -38,17 +38,18 @@ interface BlogSectionProps {
 export function BlogSection({ initialSlug, onPostSelect }: BlogSectionProps = {}) {
   const { isAdmin } = useAuth();
 
-  const [posts, setPosts] = useState<BlogPost[]>(() => getActiveDemoPosts());
+  const [posts, setPosts] = useState<BlogPost[]>(() => isSupabaseConfigured ? [] : getActiveDemoPosts());
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedTag, setSelectedTag] = useState<string>("all");
   const [selectedPost, setSelectedPost] = useState<BlogPost | null>(() => {
     if (!initialSlug || isPostDeleted(initialSlug)) return null;
-    return getActiveDemoPosts().find(p => p.slug.toLowerCase() === initialSlug.toLowerCase()) || null;
+    return posts.find(p => p.slug.toLowerCase() === initialSlug.toLowerCase()) || null;
   });
   const [loadingSlugPost, setLoadingSlugPost] = useState<boolean>(() => {
     if (!initialSlug || isPostDeleted(initialSlug)) return false;
-    return !getActiveDemoPosts().some(p => p.slug.toLowerCase() === initialSlug.toLowerCase());
+    return !posts.some(p => p.slug.toLowerCase() === initialSlug.toLowerCase());
   });
 
   // Editor Modal states
@@ -65,10 +66,9 @@ export function BlogSection({ initialSlug, onPostSelect }: BlogSectionProps = {}
       }
 
       try {
-        const { data, error } = await supabase
-          .from("posts")
-          .select("*, author:profiles(*)")
-          .order("created_at", { ascending: false });
+        const query = supabase.from("posts").select("*").order("created_at", { ascending: false });
+        if (!isAdmin) query.eq("published", true);
+        const { data, error } = await query;
 
         if (error) throw error;
         if (data) {
@@ -93,19 +93,19 @@ export function BlogSection({ initialSlug, onPostSelect }: BlogSectionProps = {}
             );
             setPosts(postsWithCounts as BlogPost[]);
           } else {
-            setPosts(getActiveDemoPosts());
+            setPosts([]);
           }
         }
       } catch (err) {
         console.warn("Supabase posts load warning:", err);
-        setPosts(getActiveDemoPosts());
+        setLoadError(true);
       } finally {
         setLoading(false);
       }
     }
 
     loadPosts();
-  }, []);
+  }, [isAdmin]);
 
   // Synchronize post selection when initialSlug changes (e.g. direct URL navigation)
   useEffect(() => {
@@ -130,7 +130,7 @@ export function BlogSection({ initialSlug, onPostSelect }: BlogSectionProps = {}
     let isMounted = true;
     setLoadingSlugPost(true);
 
-    fetchPostBySlug(initialSlug).then((fetched) => {
+    fetchPostBySlug(initialSlug, isAdmin).then((fetched) => {
       if (!isMounted) return;
       if (fetched) {
         setSelectedPost(fetched);
@@ -147,7 +147,7 @@ export function BlogSection({ initialSlug, onPostSelect }: BlogSectionProps = {}
     return () => {
       isMounted = false;
     };
-  }, [initialSlug, posts]);
+  }, [initialSlug, posts, isAdmin]);
 
   const handleSelectPost = (post: BlogPost | null) => {
     setSelectedPost(post);
@@ -192,10 +192,10 @@ export function BlogSection({ initialSlug, onPostSelect }: BlogSectionProps = {}
     if (isNew) {
       setPosts((prev) => [savedPost, ...prev]);
     } else {
-      setPosts((prev) => prev.map((p) => (p.id === savedPost.id ? savedPost : p)));
+      setPosts(prev => prev.map(p => p.id === savedPost.id ? { ...p, ...savedPost } : p));
     }
     if (selectedPost && selectedPost.id === savedPost.id) {
-      setSelectedPost(savedPost);
+      handleSelectPost({ ...selectedPost, ...savedPost });
     }
   };
 
@@ -241,11 +241,15 @@ export function BlogSection({ initialSlug, onPostSelect }: BlogSectionProps = {}
   }
 
   // If a single post is active, render the dedicated post view
-  if (selectedPost) {
+  if (selectedPost && (isAdmin || selectedPost.published)) {
     return (
       <>
         <BlogPostView
+          key={selectedPost.id}
           post={selectedPost}
+          onCommentCountChange={(id, count) => {
+            setPosts(prev => prev.map(p => p.id === id ? { ...p, comments_count: count } : p));
+          }}
           onBack={() => handleSelectPost(null)}
           onEditPost={handleOpenEditModal}
           onDeletePost={handleDeletePost}
@@ -342,6 +346,8 @@ export function BlogSection({ initialSlug, onPostSelect }: BlogSectionProps = {}
           <Loader2 size={18} className="animate-spin text-blue-500" />
           <span>Loading articles...</span>
         </div>
+      ) : loadError ? (
+        <p role="alert" className="py-8 text-center text-sm">Could not load articles. Please refresh to try again.</p>
       ) : filteredPosts.length === 0 ? (
         <div className="p-12 text-center rounded-3xl border border-dashed border-zinc-200 dark:border-zinc-800 bg-white/40 dark:bg-zinc-900/40 text-zinc-500 font-mono text-xs space-y-2">
           <p>No articles found matching your criteria.</p>

@@ -1,22 +1,17 @@
-import { useState, useRef, useEffect, FormEvent } from "react";
+import { type Ref, memo, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { motion, AnimatePresence } from "motion/react";
-import { 
-  Bot, 
-  X, 
-  Send, 
-  RotateCcw, 
-  Sparkles, 
-  User, 
-  Mail, 
-  ExternalLink,
-  MessageSquare
+import {
+  ArrowUp, ArrowUpRight, BriefcaseBusiness, Check, CodeXml, Copy, FolderOpen,
+  Mail, Maximize2, Minimize2, SquarePen, X,
 } from "lucide-react";
+import DOMPurify from "dompurify";
 
 import { getRomFallbackReply } from "../../utils/romFallbackEngine";
 import { parseMarkdownToHtml } from "../../utils/markdownParser";
 import { detectDeviceInfo, getChatSessionId, getClientIpFallback } from "../../utils/deviceDetector";
 import { logChatMessage } from "../../lib/supabase";
 import { useAuth } from "../../contexts/AuthContext";
+import "./ChatBot.css";
 
 interface Message {
   id: string;
@@ -26,45 +21,232 @@ interface Message {
 }
 
 const STARTER_PROMPTS = [
-  "What are Ron's core technical skills?",
-  "What are Ron's projects?",
-  "What is Ron's work experience?",
-  "How can I get in touch with Ron?"
+  { icon: FolderOpen, topic: "Projects", text: "What projects has Ron built?" },
+  { icon: CodeXml, topic: "Tech stack", text: "What’s in Ron’s tech stack?" },
+  { icon: BriefcaseBusiness, topic: "Experience", text: "Where has Ron worked?" },
+  { icon: Mail, topic: "Contact", text: "How can I contact Ron?" },
 ];
+
+// Renders of artwork/RoM/RoM.glb keep the 3D model out of the initial page load.
+const ROM_ART = {
+  still: { poster: "still", animation: null },
+  head: { poster: "head", animation: null },
+  wave: { poster: "still", animation: "wave" },
+  thinking: { poster: "thinking", animation: "look" },
+};
+
+function RoM({ pose, className }: { pose: keyof typeof ROM_ART; className: string }) {
+  const { poster, animation } = ROM_ART[pose];
+
+  return (
+    <picture className={`block shrink-0 ${className}`}>
+      {animation && <source media="(prefers-reduced-motion: no-preference)" srcSet={`/rom/${animation}.webp`} />}
+      <img src={`/rom/${poster}.webp`} alt="" draggable={false} className="size-full object-contain" />
+    </picture>
+  );
+}
+
+function ChatLauncher({ ref, hasUnread, onOpen }: {
+  ref: Ref<HTMLButtonElement>;
+  hasUnread: boolean;
+  onOpen: () => void;
+}) {
+  const [greeting, setGreeting] = useState(false);
+
+  return (
+    <motion.button
+      ref={ref}
+      initial={{ scale: 0.85, opacity: 0 }}
+      animate={{ scale: 1, opacity: 1 }}
+      exit={{ scale: 0.85, opacity: 0 }}
+      onHoverStart={() => setGreeting(true)}
+      onHoverEnd={() => setGreeting(false)}
+      onFocus={e => {
+        if (e.currentTarget.matches(":focus-visible")) setGreeting(true);
+      }}
+      onBlur={() => setGreeting(false)}
+      onKeyDown={e => {
+        if (e.key === "Escape") setGreeting(false);
+      }}
+      onClick={onOpen}
+      className="absolute bottom-0 right-0 rounded-2xl cursor-pointer focus-visible:outline-offset-0"
+      aria-label={hasUnread ? "Open AI Assistant RoM, new reply" : "Open AI Assistant RoM"}
+      aria-haspopup="dialog"
+    >
+      <RoM pose={greeting ? "wave" : "still"} className="size-20 md:size-[104px] drop-shadow-md" />
+      <span className="rom-cloud" data-visible={greeting} aria-hidden="true">
+        <svg className="absolute inset-0 size-full" viewBox="0 0 128 86" fill="white" stroke="#c5d8fa" strokeWidth="1.5">
+          <path d="M25 57C12 59 3 51 3 40C3 31 9 24 18 23C20 12 32 7 43 11C51 0 73 -1 83 11C96 6 109 14 110 25C130 29 130 57 108 58C101 67 87 67 78 62C69 71 51 70 43 63C36 66 29 63 25 57Z" />
+          <circle cx="49" cy="74" r="5" />
+          <circle cx="60" cy="81" r="2.75" />
+        </svg>
+        <span className="relative font-semibold text-[15px] tracking-tight text-slate-900">Ask RoM</span>
+      </span>
+      {hasUnread && <span className="absolute top-0 right-0 size-5 bg-blue-600 text-white text-xs rounded-full grid place-items-center font-semibold">1</span>}
+    </motion.button>
+  );
+}
+
+function Welcome({ onSelect }: { onSelect: (question: string) => void }) {
+  return (
+    <div className="rom-welcome flex-1 min-h-0 overflow-y-auto overscroll-contain">
+      <div className="mx-auto flex min-h-full w-full max-w-[448px] flex-col justify-evenly gap-4 px-4 py-3">
+        <div className="rom-greeting text-center">
+          <div className="rom-portrait">
+            <svg viewBox="0 0 240 152" aria-hidden="true" className="absolute inset-0 size-full">
+              <path fill="#ffb429" d="M42 19q1 10 10 11-9 1-10 11-1-10-10-11 9-1 10-11M201 100q1 6 6 7-5 1-6 7-1-6-6-7 5-1 6-7"/>
+              <path fill="#6792fc" d="M198 31q1 8 8 9-7 1-8 9-1-8-8-9 7-1 8-9M34 88q1 6 6 7-5 1-6 7-1-6-6-7 5-1 6-7"/>
+            </svg>
+            <RoM pose="wave" className="relative h-full" />
+          </div>
+          <div>
+            <h3 className="text-[26px] tracking-[-0.045em] leading-tight font-semibold">Hi, I’m RoM!</h3>
+            <p className="mt-1 text-sm text-slate-600 dark:text-slate-300">What would you like to know about Ron?</p>
+          </div>
+        </div>
+        <div className="rom-prompts grid gap-2">
+          {STARTER_PROMPTS.map(({ icon: Icon, topic, text }) => (
+            <button
+              key={text}
+              onClick={() => onSelect(text)}
+              className="group flex items-center gap-3 rounded-2xl border border-slate-200/90 dark:border-slate-700/80 bg-white dark:bg-slate-800/65 hover:border-blue-300 dark:hover:border-blue-500 hover:bg-blue-50/50 dark:hover:bg-blue-900/30 min-h-11 py-2 px-3.5 text-left text-sm font-medium tracking-[-.012em] cursor-pointer"
+            >
+              <Icon size={18} className="shrink-0 text-blue-600 dark:text-blue-400" />
+              <span>{text}</span>
+              <span className="rom-topic hidden">{topic}</span>
+              <ArrowUpRight size={16} className="ml-auto shrink-0 text-slate-400 group-hover:text-blue-500" />
+            </button>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function CopyReply({ text }: { text: string }) {
+  const [state, setState] = useState<"idle" | "copied" | "failed">("idle");
+
+  useEffect(() => {
+    if (state === "idle") return;
+    const timeout = setTimeout(() => setState("idle"), 2000);
+    return () => clearTimeout(timeout);
+  }, [state]);
+
+  async function copy() {
+    try {
+      await navigator.clipboard.writeText(text);
+      setState("copied");
+    } catch {
+      setState("failed");
+    }
+  }
+
+  return (
+    <button onClick={copy} className="inline-flex items-center gap-1.5 py-1 cursor-pointer hover:text-blue-600 dark:hover:text-blue-300" aria-live="polite">
+      {state === "copied" ? <Check size={13} /> : <Copy size={13} />}
+      {state === "copied" ? "Copied" : state === "failed" ? "Couldn’t copy" : "Copy"}
+    </button>
+  );
+}
+
+const MessageBubble = memo(function MessageBubble({ message }: { message: Message }) {
+  const { timestamp, content, role } = message;
+  const time = (
+    <time dateTime={timestamp.toISOString()} className="text-[11px] text-slate-500 dark:text-slate-400">
+      {timestamp.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}
+    </time>
+  );
+
+  if (role === "user") {
+    return (
+      <div className="ml-auto flex max-w-[85%] flex-col items-end gap-1">
+        <span className="sr-only">You</span>
+        <p className="max-w-full whitespace-pre-wrap [overflow-wrap:anywhere] rounded-[20px] rounded-br-md bg-blue-600 px-4 py-3 text-white">
+          {content}
+        </p>
+        {time}
+      </div>
+    );
+  }
+
+  const html = DOMPurify.sanitize(parseMarkdownToHtml(content), {
+    ADD_ATTR: ["target"],
+    FORBID_TAGS: ["style", "form", "input", "button", "img", "audio", "video"],
+  });
+
+  return (
+    <div className="flex items-start gap-2.5">
+      <RoM pose="head" className="size-9 mt-0.5" />
+      <div className="min-w-0">
+        <div className="mb-1.5 flex items-baseline gap-2">
+          <strong className="text-[13px] font-semibold">RoM</strong>
+          {time}
+        </div>
+        <div
+          className="rom-reply rounded-[20px] rounded-tl-md bg-slate-100/90 dark:bg-slate-800 px-4 py-3"
+          dangerouslySetInnerHTML={{ __html: html }}
+        />
+        <div className="ml-1 mt-1 text-xs text-slate-500 dark:text-slate-400">
+          <CopyReply text={content} />
+        </div>
+      </div>
+    </div>
+  );
+});
 
 export function ChatBot() {
   const { user, profile } = useAuth();
   const [isOpen, setIsOpen] = useState(false);
-  const [messages, setMessages] = useState<Message[]>([
-    {
-      id: "welcome",
-      role: "assistant",
-      content: "Hi! I'm **RoM**, Ron's virtual AI assistant. Ask me anything about Ron's work history, tech stack, enterprise projects, or how to get in touch!",
-      timestamp: new Date()
-    }
-  ]);
+  const [expanded, setExpanded] = useState(false);
+  const [messages, setMessages] = useState<Message[]>([]);
   const [input, setInput] = useState("");
   const [isLoading, setIsLoading] = useState(false);
-  const [hasUnread, setHasUnread] = useState(false);
-  const messagesEndRef = useRef<HTMLDivElement>(null);
-  const inputRef = useRef<HTMLInputElement>(null);
+  const [lastRead, setLastRead] = useState<string>();
+  const inputRef = useRef<HTMLTextAreaElement>(null);
+  const triggerRef = useRef<HTMLButtonElement>(null);
+  const feedRef = useRef<HTMLDivElement>(null);
+  const request = useRef<AbortController | null>(null);
+  const latest = messages.at(-1);
+  const hasUnread = latest?.role === "assistant" && latest.id !== lastRead;
 
-  const scrollToBottom = () => {
-    messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
-  };
+  useLayoutEffect(() => {
+    if (!isOpen || !latest) return;
+    setLastRead(latest.id);
+    const feed = feedRef.current;
+    const last = feed?.lastElementChild;
+    if (feed && last instanceof HTMLElement) {
+      // Start long replies at their first line. Short exchanges stay at the bottom.
+      feed.scrollTop = last.offsetTop - 16;
+    }
+  }, [latest, isOpen]);
 
   useEffect(() => {
-    if (isOpen) {
-      scrollToBottom();
-      setHasUnread(false);
-      setTimeout(() => inputRef.current?.focus(), 150);
+    if (isOpen && window.matchMedia("(pointer: fine)").matches) {
+      inputRef.current?.focus({ preventScroll: true });
     }
-  }, [isOpen, messages]);
+  }, [isOpen]);
 
-  const handleSendMessage = async (textToSend?: string) => {
-    const query = (textToSend || input).trim();
+  useEffect(() => () => request.current?.abort(), []);
+
+  function clearChat() {
+    request.current?.abort();
+    setMessages([]);
+    setIsLoading(false);
+    setInput("");
+    inputRef.current?.focus({ preventScroll: true });
+  }
+
+  function closeChat() {
+    setIsOpen(false);
+    requestAnimationFrame(() => triggerRef.current?.focus({ preventScroll: true }));
+  }
+
+  const handleSendMessage = async (textToSend: string) => {
+    const query = textToSend.trim();
     if (!query || isLoading) return;
 
+    const controller = new AbortController();
+    request.current = controller;
     const deviceInfo = detectDeviceInfo();
     const sessionId = getChatSessionId();
 
@@ -88,6 +270,7 @@ export function ChatBot() {
     try {
       const response = await fetch("/api/chat", {
         method: "POST",
+        signal: controller.signal,
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           messages: newMessages.map(m => ({
@@ -115,6 +298,7 @@ export function ChatBot() {
         }
       }
     } catch (err) {
+      if (controller.signal.aborted) return;
       console.warn("Serverless API note:", err);
     }
 
@@ -129,6 +313,7 @@ export function ChatBot() {
       detectedIp = await getClientIpFallback();
     }
 
+    if (controller.signal.aborted) return;
     // 3. Save audit log to Supabase & Local Cache
     logChatMessage({
       session_id: sessionId,
@@ -151,213 +336,124 @@ export function ChatBot() {
     };
 
     setMessages(prev => [...prev, assistantMessage]);
-    if (!isOpen) setHasUnread(true);
     setIsLoading(false);
   };
 
-  const handleFormSubmit = (e: FormEvent) => {
-    e.preventDefault();
-    handleSendMessage();
-  };
-
-  const clearChat = () => {
-    setMessages([
-      {
-        id: "welcome",
-        role: "assistant",
-        content: "Chat cleared! What would you like to know about Ron?",
-        timestamp: new Date()
-      }
-    ]);
-  };
-
   return (
-    <div className="fixed bottom-20 right-4 md:bottom-6 md:right-6 z-40 md:z-50 font-sans">
-      {/* Floating Trigger Button */}
+    <div className="rom-widget fixed bottom-20 right-3 md:bottom-6 md:right-6 z-50 font-sans">
       <AnimatePresence>
         {!isOpen && (
-          <motion.button
-            initial={{ scale: 0.8, opacity: 0 }}
-            animate={{ scale: 1, opacity: 1 }}
-            exit={{ scale: 0.8, opacity: 0 }}
-            onClick={() => setIsOpen(true)}
-            className="group relative flex items-center gap-2.5 sm:gap-3 px-3.5 sm:px-4 py-2.5 sm:py-3 bg-zinc-900 text-white rounded-full shadow-2xl hover:bg-black hover:scale-105 active:scale-95 transition-all duration-200 cursor-pointer border border-zinc-700/50"
-            aria-label="Open AI Assistant RoM"
-          >
-            <div className="relative">
-              <Bot className="w-4 h-4 sm:w-5 sm:h-5 text-blue-400 group-hover:rotate-12 transition-transform" />
-              <span className="absolute -top-1 -right-1 w-2.5 h-2.5 bg-emerald-500 rounded-full border-2 border-zinc-900 animate-pulse" />
-            </div>
-            <div className="flex items-center gap-1.5 font-mono text-xs font-semibold tracking-wide">
-              <span>Ask RoM</span>
-              <Sparkles size={13} className="text-yellow-400" />
-            </div>
-
-            {hasUnread && (
-              <span className="absolute -top-1.5 -right-1.5 w-4 h-4 bg-blue-600 text-white text-[9px] rounded-full flex items-center justify-center font-bold">
-                1
-              </span>
-            )}
-          </motion.button>
+          <ChatLauncher ref={triggerRef} hasUnread={hasUnread} onOpen={() => setIsOpen(true)} />
         )}
       </AnimatePresence>
 
-      {/* Expandable Chat Dialog Window */}
       <AnimatePresence>
         {isOpen && (
-          <motion.div
-            initial={{ opacity: 0, scale: 0.9, y: 20 }}
+          <motion.section
+            role="dialog"
+            aria-label="Chat with RoM"
+            initial={{ opacity: 0, scale: 0.96, y: 12 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
-            exit={{ opacity: 0, scale: 0.9, y: 20 }}
-            transition={{ duration: 0.2 }}
-            className="w-[calc(100vw-2rem)] max-w-[400px] sm:w-[400px] h-[560px] max-h-[calc(100dvh-6.5rem)] bg-white dark:bg-[#101622] border border-zinc-200/90 dark:border-zinc-800 rounded-3xl shadow-2xl flex flex-col overflow-hidden text-zinc-900 dark:text-zinc-100 relative"
+            exit={{ opacity: 0, scale: 0.96, y: 12 }}
+            transition={{ duration: 0.18 }}
+            onKeyDown={e => {
+              if (e.key === "Escape" && !e.nativeEvent.isComposing) closeChat();
+            }}
+            data-expanded={expanded}
+            className="rom-chat flex flex-col overflow-hidden rounded-[26px] bg-white dark:bg-[#101724] text-slate-950 dark:text-slate-50 border border-slate-200 dark:border-slate-700"
           >
-            {/* Header */}
-            <div className="p-4 px-5 bg-zinc-50 dark:bg-zinc-900 border-b border-zinc-200/80 dark:border-zinc-800 flex items-center justify-between">
-              <div className="flex items-center gap-3">
-                <div className="w-9 h-9 rounded-xl bg-zinc-900 dark:bg-zinc-800 text-white flex items-center justify-center shadow-xs relative">
-                  <Bot size={18} className="text-blue-400" />
-                  <span className="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 bg-emerald-500 rounded-full border-2 border-white dark:border-zinc-900" />
-                </div>
-                <div>
-                  <div className="flex items-center gap-1.5">
-                    <h3 className="font-bold text-sm text-zinc-900 dark:text-white font-mono">RoM</h3>
-                    <span className="text-[10px] font-mono px-1.5 py-0.2 bg-blue-50 dark:bg-blue-950/60 text-blue-700 dark:text-blue-300 border border-blue-200/60 dark:border-blue-800 rounded">AI</span>
-                  </div>
-                  <p className="text-[11px] text-zinc-500 dark:text-zinc-400 font-mono">Ron&apos;s Assistant · AI</p>
-                </div>
+            <header className="flex shrink-0 items-center gap-3 px-4 py-3.5 border-b border-slate-100 dark:border-slate-800">
+              <div className="relative">
+                <RoM pose="head" className="size-11" />
+                <span className="absolute bottom-0.5 right-0 size-3 rounded-full bg-emerald-500 border-2 border-white dark:border-[#101724]" />
               </div>
-
-              <div className="flex items-center gap-1">
+              <div className="mr-auto">
+                <h2 className="font-semibold text-base leading-tight tracking-tight">RoM</h2>
+                <p className="text-xs text-slate-500 dark:text-slate-400">Ron’s AI assistant</p>
+              </div>
+              <div className="flex items-center">
                 <button
                   onClick={clearChat}
+                  disabled={!messages.length && !input}
                   aria-label="Reset conversation"
-                  className="p-1.5 text-zinc-500 hover:text-zinc-700 dark:hover:text-zinc-200 hover:bg-zinc-200/60 dark:hover:bg-zinc-800 rounded-lg transition-colors cursor-pointer"
-                  title="Reset conversation"
+                  title="New chat"
+                  className="rom-tool"
                 >
-                  <RotateCcw size={15} />
+                  <SquarePen size={17} />
                 </button>
                 <button
-                  onClick={() => setIsOpen(false)}
-                  aria-label="Close chat"
-                  className="p-1.5 text-zinc-500 hover:text-zinc-700 dark:hover:text-zinc-200 hover:bg-zinc-200/60 dark:hover:bg-zinc-800 rounded-lg transition-colors cursor-pointer"
-                  title="Close chat"
+                  onClick={() => setExpanded(!expanded)}
+                  aria-label={expanded ? "Restore chat" : "Expand chat"}
+                  title={expanded ? "Restore chat" : "Expand chat"}
+                  className="rom-tool rom-expand"
                 >
-                  <X size={18} />
+                  {expanded ? <Minimize2 size={17} /> : <Maximize2 size={17} />}
+                </button>
+                <button onClick={closeChat} aria-label="Close chat" title="Close chat" className="rom-tool">
+                  <X size={20} />
                 </button>
               </div>
-            </div>
+            </header>
 
-            {/* Message Feed */}
-            <div className="flex-1 p-4 overflow-y-auto space-y-4 custom-scrollbar bg-white dark:bg-[#0b0f19]">
-              {messages.map((msg) => (
-                <div
-                  key={msg.id}
-                  className={`flex gap-2.5 ${msg.role === "user" ? "justify-end" : "justify-start"}`}
-                >
-                  {msg.role === "assistant" && (
-                    <div className="w-7 h-7 rounded-lg bg-zinc-100 dark:bg-zinc-800 border border-zinc-200/80 dark:border-zinc-700 flex items-center justify-center text-zinc-800 dark:text-zinc-200 shrink-0 mt-0.5">
-                      <Bot size={14} className="text-blue-600 dark:text-blue-400" />
-                    </div>
-                  )}
-
-                  <div
-                    className={`max-w-[92%] sm:max-w-[88%] px-4 py-3 rounded-2xl text-xs leading-relaxed overflow-hidden ${
-                      msg.role === "user"
-                        ? "bg-zinc-900 dark:bg-blue-600 text-white rounded-tr-xs"
-                        : "bg-zinc-50 dark:bg-zinc-900/90 text-zinc-800 dark:text-zinc-200 border border-zinc-200/80 dark:border-zinc-800 rounded-tl-xs shadow-2xs"
-                    }`}
-                  >
-                    {msg.role === "user" ? (
-                      <div className="text-white whitespace-pre-wrap font-normal leading-relaxed">
-                        {msg.content}
-                      </div>
-                    ) : (
-                      <div 
-                        className="space-y-1 text-zinc-800 dark:text-zinc-200 break-words"
-                        dangerouslySetInnerHTML={{ 
-                          __html: parseMarkdownToHtml(msg.content) 
-                        }} 
-                      />
-                    )}
-                    <div
-                      className={`text-[9px] font-mono mt-1.5 ${
-                        msg.role === "user" ? "text-zinc-300 dark:text-blue-200 text-right" : "text-zinc-400 dark:text-zinc-500"
-                      }`}
-                    >
-                      {msg.timestamp.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}
+            {messages.length === 0 ? (
+              <Welcome onSelect={handleSendMessage} />
+            ) : (
+              <div
+                ref={feedRef}
+                role="log"
+                aria-label="Conversation"
+                className="relative flex-1 min-h-0 overflow-y-auto overscroll-contain space-y-5 px-4 py-5 text-sm leading-relaxed"
+              >
+                {messages.map(message => <MessageBubble key={message.id} message={message} />)}
+                {isLoading && (
+                  <div className="flex gap-2.5 items-center" role="status">
+                    <RoM pose="thinking" className="size-14" />
+                    <div className="flex items-center gap-1 rounded-full bg-slate-100 dark:bg-slate-800 px-4 py-2.5 text-xs text-slate-600 dark:text-slate-300">
+                      <span className="mr-1"><span className="sr-only">RoM is </span>Thinking</span>
+                      {[0, 1, 2].map(i => (
+                        <span key={i} className="size-1 bg-blue-500 rounded-full motion-safe:animate-bounce" style={{ animationDelay: i * 130 + "ms" }} />
+                      ))}
                     </div>
                   </div>
-
-                  {msg.role === "user" && (
-                    <div className="w-7 h-7 rounded-lg bg-zinc-900 dark:bg-zinc-800 text-white flex items-center justify-center shrink-0 mt-0.5">
-                      <User size={14} />
-                    </div>
-                  )}
-                </div>
-              ))}
-
-              {/* Loading Typing Indicator */}
-              {isLoading && (
-                <div className="flex gap-2.5 justify-start items-center">
-                  <div className="w-7 h-7 rounded-lg bg-zinc-100 dark:bg-zinc-800 border border-zinc-200/80 dark:border-zinc-700 flex items-center justify-center text-zinc-800 dark:text-zinc-200 shrink-0">
-                    <Bot size={14} className="text-blue-600 dark:text-blue-400" />
-                  </div>
-                  <div className="px-4 py-3 rounded-2xl rounded-tl-xs bg-zinc-50 dark:bg-zinc-900 border border-zinc-200/80 dark:border-zinc-800 flex items-center gap-1.5">
-                    <span className="w-1.5 h-1.5 rounded-full bg-zinc-400 dark:bg-zinc-500 animate-bounce" style={{ animationDelay: "0ms" }} />
-                    <span className="w-1.5 h-1.5 rounded-full bg-zinc-400 dark:bg-zinc-500 animate-bounce" style={{ animationDelay: "150ms" }} />
-                    <span className="w-1.5 h-1.5 rounded-full bg-zinc-400 dark:bg-zinc-500 animate-bounce" style={{ animationDelay: "300ms" }} />
-                  </div>
-                </div>
-              )}
-
-              <div ref={messagesEndRef} />
-            </div>
-
-            {/* Quick Starter Suggestions */}
-            {messages.length <= 2 && (
-              <div className="px-4 pb-2 pt-1 bg-white dark:bg-[#0b0f19] border-t border-zinc-100 dark:border-zinc-800">
-                <div className="text-[10px] font-mono text-zinc-400 dark:text-zinc-500 uppercase tracking-wider mb-2">Suggested Prompts</div>
-                <div className="flex flex-wrap gap-1.5">
-                  {STARTER_PROMPTS.map((prompt) => (
-                    <button
-                      key={prompt}
-                      onClick={() => handleSendMessage(prompt)}
-                      disabled={isLoading}
-                      className="text-[11px] px-2.5 py-1 rounded-lg bg-zinc-50 dark:bg-zinc-900 hover:bg-zinc-100 dark:hover:bg-zinc-800 text-zinc-700 dark:text-zinc-300 border border-zinc-200/80 dark:border-zinc-800 transition-colors text-left font-mono cursor-pointer disabled:opacity-50"
-                    >
-                      {prompt}
-                    </button>
-                  ))}
-                </div>
+                )}
               </div>
             )}
 
-            {/* Input Bar */}
             <form
-              onSubmit={handleFormSubmit}
-              className="p-3 bg-zinc-50 dark:bg-zinc-900 border-t border-zinc-200 dark:border-zinc-800 flex items-center gap-2"
+              className="shrink-0 px-4 pb-4 pt-2"
+              onSubmit={e => {
+                e.preventDefault();
+                handleSendMessage(input);
+                inputRef.current?.focus({ preventScroll: true });
+              }}
             >
-              <input
-                ref={inputRef}
-                type="text"
-                value={input}
-                onChange={(e) => setInput(e.target.value)}
-                placeholder="Ask RoM anything about Ron..."
-                disabled={isLoading}
-                className="flex-1 px-3.5 py-2.5 bg-white dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 rounded-xl text-xs text-zinc-900 dark:text-white placeholder:text-zinc-400 dark:placeholder:text-zinc-500 focus:outline-none focus:border-zinc-900 dark:focus:border-zinc-400 transition-colors font-mono disabled:opacity-60"
-              />
-              <button
-                type="submit"
-                disabled={!input.trim() || isLoading}
-                aria-label="Send Message"
-                className="p-2.5 bg-zinc-900 dark:bg-white text-white dark:text-zinc-900 rounded-xl hover:bg-black dark:hover:bg-zinc-100 disabled:opacity-40 disabled:cursor-not-allowed transition-all cursor-pointer shadow-xs"
-                title="Send Message"
-              >
-                <Send size={15} />
-              </button>
+              <div className="rom-composer flex items-end gap-2 p-2 pl-4 rounded-[26px] border bg-slate-50 dark:bg-slate-800/70 border-slate-200 dark:border-slate-700 focus-within:border-blue-400 dark:focus-within:border-blue-500 focus-within:ring-3 focus-within:ring-blue-500/10">
+                <textarea
+                  ref={inputRef}
+                  aria-label="Message RoM"
+                  placeholder="Message RoM…"
+                  rows={1}
+                  value={input}
+                  onChange={e => setInput(e.target.value)}
+                  onKeyDown={e => {
+                    if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) {
+                      e.preventDefault();
+                      e.currentTarget.form?.requestSubmit();
+                    }
+                  }}
+                  className="flex-1 min-w-0 max-h-28 resize-none bg-transparent py-2 text-base md:text-sm leading-5 outline-none placeholder:text-slate-500 dark:placeholder:text-slate-400"
+                />
+                <button
+                  type="submit"
+                  disabled={!input.trim() || isLoading}
+                  aria-label="Send Message"
+                  className="size-9 shrink-0 grid place-items-center cursor-pointer rounded-full bg-blue-600 hover:bg-blue-700 disabled:bg-blue-600/45 disabled:cursor-default text-white"
+                >
+                  <ArrowUp size={20} strokeWidth={2.25} />
+                </button>
+              </div>
             </form>
-          </motion.div>
+          </motion.section>
         )}
       </AnimatePresence>
     </div>

@@ -1,0 +1,210 @@
+.rom-cloud {
+  position: absolute;
+  right: 0;
+  bottom: 98%;
+  display: grid;
+  place-items: center;
+  width: 116px;
+  height: 78px;
+  padding-bottom: 14px;
+  filter: drop-shadow(0 4px 8px #16397526);
+  transform-origin: 47% 94%;
+  transform: scale(.8);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 140ms, transform 220ms cubic-bezier(.2, .8, .3, 1.3);
+}
+
+.rom-cloud[data-visible="true"] {
+  transform: scale(1);
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.rom-chat {
+  width: min(416px, 100vw - 24px);
+  height: min(620px, 100dvh - 96px);
+  box-shadow: 0 24px 72px -16px #0b204840, 0 4px 16px #0b204810;
+  transform-origin: bottom right;
+}
+
+.dark .rom-chat {
+  box-shadow: 0 24px 72px #0006;
+}
+
+.rom-tool {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  color: var(--color-slate-500);
+  border-radius: 50%;
+  cursor: pointer;
+}
+
+.dark .rom-tool {
+  color: var(--color-slate-300);
+}
+
+.rom-tool:disabled {
+  opacity: .45;
+  cursor: default;
+}
+
+.rom-tool:hover:enabled {
+  background: #8194b022;
+  color: inherit;
+}
+
+.rom-welcome {
+  container-type: size;
+  background: radial-gradient(ellipse 75% 46% at 50% 15%, #e1edff 0%, transparent 100%);
+}
+
+.dark .rom-welcome {
+  background: radial-gradient(ellipse 75% 46% at 50% 15%, #1c3763 0%, transparent 100%);
+}
+
+.rom-portrait {
+  position: relative;
+  height: clamp(96px, 100cqh - 316px, 152px);
+  aspect-ratio: 240 / 152;
+  margin: 0 auto 12px;
+}
+
+.rom-portrait::before {
+  content: "";
+  position: absolute;
+  bottom: -2%;
+  inset-inline: 24%;
+  height: 9%;
+  background: radial-gradient(ellipse, #24396036, transparent 70%);
+  filter: blur(2px);
+}
+
+.rom-composer textarea {
+  field-sizing: content;
+}
+
+.rom-reply {
+  overflow-wrap: anywhere;
+}
+
+.rom-reply > :first-child {
+  margin-top: 0;
+}
+
+.rom-reply > :last-child {
+  margin-bottom: 0;
+}
+
+.rom-reply > .h-2 {
+  display: none;
+}
+
+.rom-reply :is(h1, h2, h3) {
+  font: 650 1.05em/1.4 var(--font-sans);
+  letter-spacing: -.02em;
+  border: 0;
+  padding: 0;
+  margin-bottom: .45em;
+}
+
+.rom-reply :is(h1, h2, h3):not(:first-child) {
+  margin-top: 1em;
+}
+
+.rom-reply li::marker {
+  color: var(--color-blue-500);
+  font-weight: 600;
+}
+
+.rom-reply a {
+  text-underline-offset: 3px;
+}
+
+.dark .rom-reply a {
+  color: var(--color-blue-300);
+}
+
+@media (min-width: 768px) {
+  .rom-chat {
+    height: min(620px, 100dvh - 48px);
+  }
+
+  .rom-chat[data-expanded="true"] {
+    width: min(680px, 100vw - 48px);
+    height: min(850px, 100dvh - 48px);
+  }
+}
+
+@media (max-width: 767px) {
+  .rom-expand {
+    display: none;
+  }
+}
+
+@media (max-height: 480px) {
+  .rom-widget:has(.rom-chat) {
+    bottom: 12px;
+  }
+  .rom-chat {
+    height: calc(100dvh - 24px);
+  }
+  .rom-chat header {
+    padding-block: 8px;
+  }
+  .rom-chat form {
+    padding-bottom: 8px;
+  }
+}
+
+@container (width < 344px) {
+  .rom-prompts button {
+    gap: 8px;
+    padding-inline: 10px;
+    font-size: 13px;
+  }
+  .rom-prompts svg:last-child {
+    display: none;
+  }
+  .rom-greeting p {
+    font-size: 13px;
+  }
+}
+
+@container (height < 410px) or (width < 305px) {
+  .rom-greeting {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    text-align: left;
+  }
+  .rom-portrait {
+    flex: 0 0 84px;
+    height: 84px;
+    margin: 0;
+  }
+  .rom-portrait svg {
+    display: none;
+  }
+  .rom-greeting h3 {
+    font-size: 20px;
+  }
+  .rom-greeting p {
+    font-size: 13px;
+  }
+}
+
+@container (height < 330px) {
+  .rom-prompts {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .rom-prompts span:first-of-type, .rom-prompts svg:last-child {
+    display: none;
+  }
+  .rom-prompts .rom-topic {
+    display: inline;
+  }
+}
