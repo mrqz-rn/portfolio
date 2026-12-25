@@ -2,7 +2,6 @@ import { useState, useEffect } from "react";
 import { motion } from "motion/react";
 import { 
   ArrowLeft, 
-  Heart, 
   MessageSquare, 
   Calendar, 
   Clock, 
@@ -15,6 +14,7 @@ import {
   Loader2
 } from "lucide-react";
 import { BlogPost, PostComment, getDemoComments, isSupabaseConfigured, supabase } from "../../lib/supabase";
+import { BlogLikeButton } from "./BlogLikeButton";
 import { useAuth } from "../../contexts/AuthContext";
 import { MarkdownRenderer } from "../ui/MarkdownRenderer";
 
@@ -34,10 +34,6 @@ export function BlogPostView({
   onCommentCountChange
 }: BlogPostViewProps) {
   const { user, profile, isAdmin, loading: authLoading } = useAuth();
-
-  const [likesCount, setLikesCount] = useState(post.likes_count || 0);
-  const [hasLiked, setHasLiked] = useState(post.user_has_liked || false);
-  const [likeLoading, setLikeLoading] = useState(false);
 
   const [comments, setComments] = useState<PostComment[]>([]);
   const [commentsLoading, setCommentsLoading] = useState(true);
@@ -106,31 +102,6 @@ export function BlogPostView({
         if (!isMounted) return;
         if (error) throw error;
         setComments(commentsData as PostComment[]);
-        setCommentsLoading(false);
-
-        // Fetch like count
-        const { count: likeCount } = await supabase
-          .from("likes")
-          .select("*", { count: "exact", head: true })
-          .eq("post_id", post.id);
-
-        if (isMounted && typeof likeCount === "number") {
-          setLikesCount(likeCount);
-        }
-
-        // Check if current user liked
-        if (user) {
-          const { data: userLike } = await supabase
-            .from("likes")
-            .select("id")
-            .eq("post_id", post.id)
-            .eq("user_id", user.id)
-            .maybeSingle();
-
-          if (isMounted) {
-            setHasLiked(Boolean(userLike));
-          }
-        }
       } catch (err) {
         if (isMounted) setLoadError(true);
         console.warn("Post data fetch warning:", err);
@@ -144,46 +115,6 @@ export function BlogPostView({
       isMounted = false;
     };
   }, [post.id, user?.id]);
-
-  const handleToggleLike = async () => {
-    if (!user || likeLoading) return;
-    setLikeLoading(true);
-
-    const prevLiked = hasLiked;
-    const prevCount = likesCount;
-
-    // Optimistic UI update
-    setHasLiked(!prevLiked);
-    setLikesCount(prevLiked ? Math.max(0, prevCount - 1) : prevCount + 1);
-
-    if (isSupabaseConfigured) {
-      try {
-        if (prevLiked) {
-          const { error } = await supabase
-            .from("likes")
-            .delete()
-            .eq("post_id", post.id)
-            .eq("user_id", user.id);
-          if (error) throw error;
-        } else {
-          const { error } = await supabase
-            .from("likes")
-            .insert({
-              post_id: post.id,
-              user_id: user.id,
-              created_at: new Date().toISOString()
-            });
-          if (error) throw error;
-        }
-      } catch (err) {
-        // Revert on error
-        setHasLiked(prevLiked);
-        setLikesCount(prevCount);
-      }
-    }
-
-    setLikeLoading(false);
-  };
 
   const handleAddComment = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -383,22 +314,7 @@ export function BlogPostView({
             </span>
           </h2>
 
-          {user ? (
-            <button
-              onClick={handleToggleLike}
-              disabled={likeLoading}
-              aria-pressed={hasLiked}
-              className="flex items-center gap-2 rounded-xl border border-zinc-200 dark:border-zinc-700 px-3 py-2 font-mono text-xs font-semibold cursor-pointer hover:text-rose-500"
-            >
-              <Heart size={16} className={hasLiked ? "fill-rose-500 text-rose-500" : ""} />
-              {likesCount} {likesCount === 1 ? "Like" : "Likes"}
-            </button>
-          ) : (
-            <span className="flex items-center gap-1.5 font-mono text-xs text-zinc-600 dark:text-zinc-400">
-              <Heart size={15} className="text-rose-500" />
-              {likesCount} {likesCount === 1 ? "Like" : "Likes"}
-            </span>
-          )}
+          <BlogLikeButton post={post} />
         </div>
 
         {post.published ? (

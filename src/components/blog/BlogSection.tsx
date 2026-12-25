@@ -8,7 +8,6 @@ import {
   Tag, 
   Calendar, 
   Clock, 
-  Heart, 
   MessageSquare, 
   ArrowUpRight, 
   Sparkles,
@@ -26,6 +25,7 @@ import {
   unmarkPostAsDeleted, 
   fetchPostBySlug 
 } from "../../lib/supabase";
+import { BlogLikeButton } from "./BlogLikeButton";
 import { useAuth } from "../../contexts/AuthContext";
 import { BlogPostView } from "./BlogPostView";
 import { BlogEditorModal } from "./BlogEditorModal";
@@ -77,16 +77,12 @@ export function BlogSection({ initialSlug, onPostSelect }: BlogSectionProps = {}
           );
 
           if (activePosts.length > 0) {
-            // Also fetch counts for likes and comments
             const postsWithCounts = await Promise.all(
               activePosts.map(async (post) => {
-                const [{ count: likesCount }, { count: commentsCount }] = await Promise.all([
-                  supabase.from("likes").select("*", { count: "exact", head: true }).eq("post_id", post.id),
-                  supabase.from("comments").select("*", { count: "exact", head: true }).eq("post_id", post.id)
-                ]);
+                const { count: commentsCount } = await supabase
+                  .from("comments").select("*", { count: "exact", head: true }).eq("post_id", post.id);
                 return {
                   ...post,
-                  likes_count: likesCount || 0,
                   comments_count: commentsCount || 0
                 };
               })
@@ -462,10 +458,7 @@ export function BlogSection({ initialSlug, onPostSelect }: BlogSectionProps = {}
                         </button>
                       </div>
                     )}
-                    <span className="flex items-center gap-1 text-zinc-600 dark:text-zinc-300">
-                      <Heart size={13} className="text-rose-500" />
-                      <span>{post.likes_count || 0}</span>
-                    </span>
+                    <BlogLikeButton post={post} compact />
                     <span className="flex items-center gap-1 text-zinc-600 dark:text-zinc-300">
                       <MessageSquare size={13} />
                       <span>{post.comments_count || 0}</span>

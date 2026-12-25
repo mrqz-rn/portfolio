@@ -52,7 +52,6 @@ export interface BlogPost {
   author?: Profile;
   likes_count?: number;
   comments_count?: number;
-  user_has_liked?: boolean;
 }
 
 export interface PostComment {
@@ -678,14 +677,11 @@ export async function fetchPostBySlug(slug: string, isAdmin = false): Promise<Bl
           return null;
         }
 
-        const [{ count: likesCount }, { count: commentsCount }] = await Promise.all([
-          supabase.from("likes").select("*", { count: "exact", head: true }).eq("post_id", data.id),
-          supabase.from("comments").select("*", { count: "exact", head: true }).eq("post_id", data.id)
-        ]);
+        const { count: commentsCount } = await supabase
+          .from("comments").select("*", { count: "exact", head: true }).eq("post_id", data.id);
 
         return {
           ...data,
-          likes_count: likesCount || 0,
           comments_count: commentsCount || 0
         } as BlogPost;
       }
